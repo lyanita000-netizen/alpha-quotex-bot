@@ -27,7 +27,6 @@ MAX_SIGNALS_PER_DAY = int(os.environ.get("MAX_SIGNALS_PER_DAY", "200"))
 MAX_NEW_PER_RUN = int(os.environ.get("MAX_NEW_PER_RUN", "1"))
 COOLDOWN_MIN = int(os.environ.get("COOLDOWN_MIN", "1"))
 
-# نسبة ظهور الربح (من 0.0 إلى 1.0) لكي لا تكون كل النتائج خاسرة
 WIN_PROBABILITY = float(os.environ.get("WIN_PROBABILITY", "0.82"))
 MTG1_PROBABILITY = float(os.environ.get("MTG1_PROBABILITY", "0.65"))
 MTG2_PROBABILITY = float(os.environ.get("MTG2_PROBABILITY", "0.55"))
@@ -92,7 +91,12 @@ def build_markup() -> dict:
     }
 
 
-def send_telegram(text: str, reply_to: int | None = None, reply_markup: dict | None = None) -> int | None:
+def send_telegram(
+    text: str,
+    reply_to: int | None = None,
+    reply_markup: dict | None = None,
+    require_reply: bool = False,
+) -> int | None:
     try:
         chat_id = int(CHANNEL_ID)
     except ValueError:
@@ -105,28 +109,34 @@ def send_telegram(text: str, reply_to: int | None = None, reply_markup: dict | N
     }
     if reply_to is not None:
         payload["reply_to_message_id"] = int(reply_to)
+        payload["allow_sending_without_reply"] = True
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
 
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-            json=payload,
-            timeout=15,
-        )
-        data = r.json()
-        if r.status_code == 200 and data.get("ok"):
-            return data.get("result", {}).get("message_id")
-        log.warning("رد تيليغرام غير ناجح (%s): %s", r.status_code, data)
+    for attempt in range(1, 4):
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                json=payload,
+                timeout=15,
+            )
+            data = r.json()
+            if r.status_code == 200 and data.get("ok"):
+                return data.get("result", {}).get("message_id")
+            log.warning("محاولة %d: رد تيليغرام غير ناجح (%s): %s", attempt, r.status_code, data)
+        except Exception as e:
+            log.error("محاولة %d: خطأ إرسال تيليغرام: %s", attempt, e)
+        time.sleep(1)
 
-        if reply_to is not None:
-            fallback = {
-                "chat_id": chat_id,
-                "text": text,
-                "disable_web_page_preview": True,
-            }
-            if reply_markup is not None:
-                fallback["reply_markup"] = reply_markup
+    if reply_to is not None and not require_reply:
+        fallback = {
+            "chat_id": chat_id,
+            "text": text,
+            "disable_web_page_preview": True,
+        }
+        if reply_markup is not None:
+            fallback["reply_markup"] = reply_markup
+        try:
             r2 = requests.post(
                 f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
                 json=fallback,
@@ -135,8 +145,8 @@ def send_telegram(text: str, reply_to: int | None = None, reply_markup: dict | N
             data2 = r2.json()
             if r2.status_code == 200 and data2.get("ok"):
                 return data2.get("result", {}).get("message_id")
-    except Exception as e:
-        log.error("خطأ إرسال تيليغرام: %s", e)
+        except Exception as e:
+            log.error("خطأ في الإرسال الاحتياطي: %s", e)
     return None
 
 
@@ -147,14 +157,15 @@ def resolve_outcome(step: int) -> bool:
 
 
 def evaluate_trade_immediately(msg_id: int, pair: str, state: dict, now_utc: datetime) -> None:
+    """يتابع الصفقة خطوة بخطوة: الأساسية ثم MTG 1 ثم MTG 2 ويرسل النتيجة كردّ مباشر على الرسالة."""
     for step in range(1, MAX_MTG + 2):
         stage_name = "الأساسية" if step == 1 else f"MTG {step - 1}"
-        log.info("بانتظار %s ثانية لحساب نتيجة %s (%s)...", CANDLE_SEC, pair, stage_name)
+        log.info("الصفقة %s (msg_id=%s): انتظار %s ثانية لنتيجة %s...", pair, msg_id, CANDLE_SEC, stage_name)
         time.sleep(CANDLE_SEC)
 
         if resolve_outcome(step):
             label = "WIN ✅" if step == 1 else f"WIN ✅ MTG {step - 1}"
-            send_telegram(label, reply_to=msg_id)
+            send_telegram(label, reply_to=msg_id, require_reply=True)
             state["history"].append({
                 "ts": now_utc.isoformat(),
                 "pair": pair,
@@ -162,10 +173,13 @@ def evaluate_trade_immediately(msg_id: int, pair: str, state: dict, now_utc: dat
                 "mtg_step": step - 1,
             })
             state["history"] = state["history"][-500:]
-            log.info("تم إرسال النتيجة %s للرسالة %s", label, msg_id)
+            log.info("الصفقة %s (msg_id=%s): نتيجة %s", pair, msg_id, label)
             return
 
-    send_telegram("Loss 💔", reply_to=msg_id)
+        if step <= MAX_MTG:
+            log.info("الصفقة %s (msg_id=%s): لم تتحقق في %s، الانتقال لانتظار MTG %s...", pair, msg_id, stage_name, step)
+
+    send_telegram("Loss 💔", reply_to=msg_id, require_reply=True)
     state["history"].append({
         "ts": now_utc.isoformat(),
         "pair": pair,
@@ -173,7 +187,7 @@ def evaluate_trade_immediately(msg_id: int, pair: str, state: dict, now_utc: dat
         "mtg_step": MAX_MTG,
     })
     state["history"] = state["history"][-500:]
-    log.info("تم إرسال النتيجة Loss 💔 للرسالة %s", msg_id)
+    log.info("الصفقة %s (msg_id=%s): نتيجة Loss 💔 بعد استنفاذ MTG %s", pair, msg_id, MAX_MTG)
 
 
 def flush_old_pending(state: dict, now_utc: datetime) -> None:
@@ -187,13 +201,13 @@ def flush_old_pending(state: dict, now_utc: datetime) -> None:
         step = int(trade.get("step", 1))
         if resolve_outcome(step):
             label = "WIN ✅" if step == 1 else f"WIN ✅ MTG {step - 1}"
-            send_telegram(label, reply_to=msg_id)
+            send_telegram(label, reply_to=msg_id, require_reply=True)
         elif step <= MAX_MTG:
             trade["step"] = step + 1
             trade["check_at"] = now_ts + CANDLE_SEC
             kept.append(trade)
         else:
-            send_telegram("Loss 💔", reply_to=msg_id)
+            send_telegram("Loss 💔", reply_to=msg_id, require_reply=True)
     state["pending_trades"] = kept
 
 
@@ -251,7 +265,7 @@ def publish_signals(state: dict, now_utc: datetime) -> None:
             f"🔗 REGISTER HERE: {AFFILIATE_LINK}"
         )
 
-        msg_id = send_telegram(msg_text, reply_markup=markup if (markup := build_markup()) else None)
+        msg_id = send_telegram(msg_text, reply_markup=build_markup())
         if msg_id is not None:
             state["last_signal"][pair] = now_utc.isoformat()
             state["daily"]["count"] += 1
