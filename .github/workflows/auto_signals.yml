@@ -1,49 +1,42 @@
-name: otc_signals_and_lessons
 
+name: auto_signals
+ 
 on:
-  workflow_dispatch:
-    inputs:
-      run_mode:
-        description: "Mode: signal | lesson | both"
-        required: false
-        default: "signal"
   schedule:
-    - cron: "*/5 * * * *"
-
+    - cron: "*/5 * * * 1-5"   # كل 5 دقائق من الاثنين إلى الجمعة
+  workflow_dispatch:           # يسمح بالتشغيل اليدوي من تبويب Actions
+ 
 permissions:
-  contents: write
-
+  contents: write              # لحفظ ملف state.json
+ 
+concurrency:
+  group: auto-signals
+  cancel-in-progress: false
+ 
 jobs:
-  run-bot:
+  run:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+ 
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
+ 
       - name: Install dependencies
         run: pip install -r requirements.txt
-
-      - name: Run OTC bot
+ 
+      - name: Run signal bot
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RUN_MODE: ${{ github.event.inputs.run_mode || 'signal' }}
         run: python signal_sender.py
-
-      - name: Commit updated state.json
+ 
+      - name: Save state
         run: |
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
           git add state.json
-          if ! git diff --staged --quiet; then
-            git commit -m "update state"
-            git push
-          fi
+          git diff --staged --quiet || (git commit -m "update state" && git pull --rebase -X theirs origin main && git push)
+ 
