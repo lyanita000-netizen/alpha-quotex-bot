@@ -27,7 +27,7 @@
     "EURCHF": "2026-11-27T21:35:30.012155+00:00",
     "USDJPY": "2026-11-28T20:15:26.063251+00:00",
     "AUD/NZD-OTC": "2026-12-01T18:10:25.867979+00:00",
-    "USD/INR-OTC": "2026-12-01T17:30:29.845224+00:00",
+    "USD/INR-OTC": "2026-12-02T16:53:11.980016+00:00",
     "GBP/NZD-OTC": "2026-12-01T17:50:27.146153+00:00",
     "USD/COP-OTC": "2026-12-01T19:00:27.865560+00:00",
     "BRL/USD-OTC": "2026-12-01T18:30:23.572319+00:00",
@@ -40,16 +40,10 @@
     "NZD/JPY-OTC": "2026-12-01T18:55:18.789590+00:00"
   },
   "daily": {
-    "date": "2026-12-01",
-    "count": 200
+    "date": "2026-12-02",
+    "count": 1
   },
   "history": [
-    {
-      "ts": "2026-11-29T18:40:25.201271+00:00",
-      "pair": "EUR/USD-OTC",
-      "final": "win",
-      "mtg_step": 0
-    },
     {
       "ts": "2026-11-29T18:45:24.016666+00:00",
       "pair": "NZD/JPY-OTC",
@@ -3043,8 +3037,23 @@
       "pair": "USD/JPY-OTC",
       "final": "win",
       "mtg_step": 0
+    },
+    {
+      "ts": "2026-12-02T16:53:11.980016+00:00",
+      "pair": "USD/INR-OTC",
+      "strategy": "Deterministic Baseline Rule (Awaiting Full Series)",
+      "final": "win",
+      "mtg_step": 0,
+      "source": "calculated_rule_engine"
     }
   ],
   "last_summary": "2026-11-28T21:00:27.236134+00:00",
-  "pending_trades": []
+  "pending_trades": [],
+  "lessons_sent": 0,
+  "price_series": {
+    "USD/INR-OTC": [
+      1.0,
+      1.0004
+    ]
+  }
 }
