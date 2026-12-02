@@ -41,7 +41,8 @@
   },
   "daily": {
     "date": "2026-12-02",
-    "count": 1
+    "count": 1,
+    "pairs": {}
   },
   "history": [
     {
