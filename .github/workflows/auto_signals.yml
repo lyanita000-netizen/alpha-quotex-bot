@@ -1,31 +1,31 @@
 name: auto_signals
-
+ 
 on:
   schedule:
     - cron: "*/5 * * * 1-5"   # كل 5 دقائق من الاثنين إلى الجمعة
   workflow_dispatch:           # يسمح بالتشغيل اليدوي من تبويب Actions
-
+ 
 permissions:
   contents: write              # لحفظ ملف state.json
-
+ 
 concurrency:
   group: auto-signals
   cancel-in-progress: false
-
+ 
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+ 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
+ 
       - name: Install dependencies
         run: pip install -r requirements.txt
-
+ 
       - name: Run signal bot
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
@@ -34,10 +34,28 @@ jobs:
           ENABLE_FORECASTS: "0"    # 1 = تفعيل التوقعات، 0 = إيقافها
           LESSON_HOURS: "7,10,13,16,19"   # ساعات نشر الدروس (UTC)
         run: python signal_sender.py
-
+ 
+      - name: Run group analysis bot (Quotex M5 candles)
+        continue-on-error: true   # لا يوقف نشر الدروس إن فشل
+        env:
+          BOT_TOKEN: ${{ secrets.TECH_TOKEN }}
+          CHANNEL_ID: ${{ secrets.GROUP_ID }}
+          STATE_FILE: state_group.json
+          ENABLE_SIGNALS: "1"
+          ENABLE_FORECASTS: "0"
+          LESSON_HOURS: ""          # لا دروس في المجموعة (الدروس في القناة فقط)
+          MARKET_NOTICES: "1"       # رسالة عند إغلاق السوق الجمعة وفتحه الأحد
+          MAX_STEPS: "4"            # الصفقة + 3 تعويضات
+          MAX_NEW_PER_RUN: "10"
+          MAX_SIGNALS_PER_DAY: "250"
+          MAX_PER_PAIR_PER_DAY: "15"
+        run: python signal_sender.py
+ 
       - name: Save state
         run: |
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
           git add state.json
+          if [ -f state_group.json ]; then git add state_group.json; fi
           git diff --staged --quiet || (git commit -m "update state" && git pull --rebase -X theirs origin main && git push)
+ 
