@@ -1,0 +1,29 @@
+name: get_chat_id
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print chat ids seen by the bot
+        env:
+          TECH_TOKEN: ${{ secrets.TECH_TOKEN }}
+        run: |
+          curl -s "https://api.telegram.org/bot${TECH_TOKEN}/getUpdates" -o updates.json
+          python3 - <<'EOF'
+          import json
+          d = json.load(open("updates.json"))
+          if not d.get("ok"):
+              print("Telegram error:", d.get("description"))
+          seen = {}
+          for u in d.get("result", []):
+              m = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
+              c = m.get("chat") or {}
+              if c.get("id") is not None:
+                  seen[c["id"]] = (c.get("type"), c.get("title") or c.get("username"))
+          if not seen:
+              print("No chats yet: send a message in the group, then run again.")
+          for i, (t, n) in seen.items():
+              print(i, t, n)
+          EOF
