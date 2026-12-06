@@ -33,18 +33,25 @@ jobs:
           ENABLE_SIGNALS: "0"      # 1 = تفعيل الإشارات، 0 = إيقافها
           ENABLE_FORECASTS: "0"    # 1 = تفعيل التوقعات، 0 = إيقافها
           LESSON_HOURS: "7,10,13,16,19"   # ساعات نشر الدروس (UTC)
+          DEMO_LINK: "https://broker-qx.pro/sign-up/fast/?lid=2446931"
         run: python signal_sender.py
  
-      - name: Run group analysis bot (Quotex M5 candles)
+      - name: Run signals channel bot (Quotex M5 candles)
         continue-on-error: true   # لا يوقف نشر الدروس إن فشل
         env:
           BOT_TOKEN: ${{ secrets.TECH_TOKEN }}
-          CHANNEL_ID: ${{ secrets.GROUP_ID }}
+          CHANNEL_ID: ${{ secrets.SIGNALS_CHANNEL_ID }}
           STATE_FILE: state_group.json
+          LESSONS_LINK: "https://t.me/ArabTradingAcademy"
+          DEMO_LINK: "https://broker-qx.pro/sign-up/fast/?lid=2446931"
+          DOWNLOAD_LINK: "https://quotex.onelink.me/085a?af_xp=custom&pid=aff&c=2446933"
           ENABLE_SIGNALS: "1"
           ENABLE_FORECASTS: "0"
           LESSON_HOURS: ""          # لا دروس في المجموعة (الدروس في القناة فقط)
           MARKET_NOTICES: "1"       # رسالة عند إغلاق السوق الجمعة وفتحه الأحد
+          RESULT_AS_REPLY: "0"      # النتيجة رسالة مستقلة تحت الصفقة وليست رداً
+          SEQUENTIAL: "1"           # صفقة واحدة: ننتظر نتيجتها ثم ننتقل لتحليل غيرها
+          COMPENSATION_SILENT: "1"  # لا رسائل تعويض: ننشر فقط WIN / WIN¹ / WIN² / WIN³ / Loss
           MAX_STEPS: "4"            # الصفقة + 3 تعويضات
           MAX_NEW_PER_RUN: "10"
           MAX_SIGNALS_PER_DAY: "250"
