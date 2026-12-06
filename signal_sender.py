@@ -1,19 +1,19 @@
 """
 بوت إشارات تلقائي لقناة تيليجرام (يعمل كل 5 دقائق عبر GitHub Actions).
-
+ 
 الاستراتيجية (اجتازت الاختبار التاريخي backtest.py):
     RSI(14) أقل من 25 + السعر تحت نطاق بولنجر بـ 2.5 انحراف  → call
     RSI(14) أعلى من 75 + السعر فوق نطاق بولنجر بـ 2.5 انحراف → put
-
+ 
 النسبة المعروضة (Forecast) ليست رقماً مخترعاً: هي نسبة نجاح نفس الإشارة تاريخياً
 مجمّعة على كل الأزواج (آخر ~58 يوماً)، وتُنشر الإشارة فقط إذا كانت النسبة أعلى من
 نسبة التعادل (MIN_FORECAST).
-
+ 
 كل تشغيل:
   1) يفحص الصفقات المعلّقة وينشر النتيجة (WIN ✅ / Loss 💔 / Draw ➖) كرد على الإشارة،
      وإن كان MAX_STEPS أكبر من 1 ينشر إشارة تعويض بعد الخسارة (الخسارة لا تُخفى).
   2) يختار أقوى الإشارات ويوزعها على عملات مختلفة.
-
+ 
 كل الإعدادات تأتي من متغيرات البيئة (Secrets) وليس من الكود.
 """
 import json
@@ -23,17 +23,41 @@ import random
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-
+ 
 import pandas as pd
 import requests
-
+ 
 # ================= الإعدادات =================
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 CHANNEL_ID = os.environ.get("CHANNEL_ID", "")
 AFFILIATE_LINK = os.environ.get(
     "AFFILIATE_LINK", "https://broker-qx.pro/sign-up/?lid=2446934"
 )
-REGISTER_MARKUP = {"inline_keyboard": [[{"text": "🔗 REGISTER HERE", "url": AFFILIATE_LINK}]]}
+RESULT_AS_REPLY = os.environ.get("RESULT_AS_REPLY", "1").strip() == "1"   # 0 = النتيجة رسالة مستقلة بدل رد
+SEQUENTIAL = os.environ.get("SEQUENTIAL", "0").strip() == "1"            # 1 = صفقة واحدة في كل مرة، وننتظر نتيجتها
+COMPENSATION_SILENT = os.environ.get("COMPENSATION_SILENT", "0").strip() == "1"  # 1 = لا ننشر رسائل التعويض، فقط النتيجة النهائية
+DEMO_LINK = os.environ.get("DEMO_LINK", "").strip()              # رابط الحساب التجريبي المجاني (اختياري)
+DOWNLOAD_LINK = os.environ.get("DOWNLOAD_LINK", "").strip()      # رابط تحميل تطبيق المنصة (اختياري)
+LESSONS_LINK = os.environ.get("LESSONS_LINK", "").strip()        # رابط قناة الدروس (اختياري)
+ 
+ 
+def _build_markup() -> dict:
+    rows = []
+    first = [{"text": "🔗 سجّل الآن | REGISTER", "url": AFFILIATE_LINK}]
+    if DEMO_LINK:
+        first.append({"text": "🎮 حساب تجريبي مجاني", "url": DEMO_LINK})
+    rows.append(first)
+    second = []
+    if DOWNLOAD_LINK:
+        second.append({"text": "📲 حمّل التطبيق", "url": DOWNLOAD_LINK})
+    if LESSONS_LINK:
+        second.append({"text": "🎓 قناة الدروس", "url": LESSONS_LINK})
+    if second:
+        rows.append(second)
+    return {"inline_keyboard": rows}
+ 
+ 
+REGISTER_MARKUP = _build_markup()
 DEFAULT_PAIRS = (
     "EURUSD,GBPUSD,AUDUSD,NZDUSD,USDJPY,USDCAD,USDCHF,"
     "EURJPY,GBPJPY,AUDJPY,NZDJPY,CADJPY,CHFJPY,"
@@ -68,7 +92,7 @@ COOLDOWN_MIN = int(os.environ.get("COOLDOWN_MIN", "15"))
 MAX_DELAY_MIN = int(os.environ.get("MAX_DELAY_MIN", "3"))
 TZ_OFFSET = int(os.environ.get("TZ_OFFSET", "-7"))                  # توقيت منصة Quotex (UTC-7)
 STATE_FILE = Path(os.environ.get("STATE_FILE", "state.json"))
-
+ 
 CANDLE_MIN = 5            # فريم M5، والصفقة مدتها شمعة واحدة (5 دقائق)
 RSI_PERIOD = 14
 BB_PERIOD = 20
@@ -78,13 +102,13 @@ RULES = [
     tuple(float(x) for x in r.split(":"))
     for r in os.environ.get("RULES", "25:75:2.5,20:80:2.0,30:70:2.5").split(",") if r.strip()
 ]
-
+ 
 SUPERSCRIPT = {1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵"}
-
+ 
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
 log = logging.getLogger("signals")
-
-
+ 
+ 
 # ================= التحليل =================
 def rsi(close: pd.Series, period: int = RSI_PERIOD) -> pd.Series:
     delta = close.diff()
@@ -93,14 +117,14 @@ def rsi(close: pd.Series, period: int = RSI_PERIOD) -> pd.Series:
     rs = gain / loss.where(loss != 0)
     out = 100 - 100 / (1 + rs)
     return out.where(~((loss == 0) & (gain > 0)), 100.0)   # لا خسائر إطلاقاً → RSI = 100
-
-
+ 
+ 
 def bb_z(close: pd.Series, period: int = BB_PERIOD) -> pd.Series:
     m = close.rolling(period).mean()
     sd = close.rolling(period).std()
     return (close - m) / sd.where(sd != 0)
-
-
+ 
+ 
 def signal_series(close: pd.Series, rule=None) -> pd.Series:
     """+1 = call ، -1 = put ، 0 = لا إشارة (لكل شمعة)."""
     low, high, zmax = rule or RULES[0]
@@ -109,8 +133,8 @@ def signal_series(close: pd.Series, rule=None) -> pd.Series:
     call = (r < low) & (z < -zmax)
     put = (r > high) & (z > zmax)
     return call.astype(int) - put.astype(int)
-
-
+ 
+ 
 def pooled_backtest(closes: dict, rule=None) -> dict:
     """نسبة نجاح الإشارة تاريخياً مجمّعة على كل الأزواج، لكل اتجاه.
     الدخول عند إغلاق شمعة الإشارة والخروج عند إغلاق الشمعة التالية، دون التعادل."""
@@ -130,20 +154,20 @@ def pooled_backtest(closes: dict, rule=None) -> dict:
         ("call" if s == 1 else "put"): ((wins[s] / total[s] * 100) if total[s] else 0.0, total[s])
         for s in (1, -1)
     }
-
-
+ 
+ 
 def decide_result(side: str, entry: float, exit_price: float) -> str:
     if exit_price == entry:
         return "draw"
     won = exit_price > entry if side == "call" else exit_price < entry
     return "win" if won else "loss"
-
-
+ 
+ 
 # ================= البيانات =================
 def fetch_candles(pair: str):
     """شموع M5 الحقيقية، بتوقيت UTC (الفهرس = وقت فتح الشمعة)."""
     import yfinance as yf
-
+ 
     df = yf.download(
         f"{pair}=X", period="58d", interval="5m", progress=False, auto_adjust=False
     )
@@ -156,12 +180,12 @@ def fetch_candles(pair: str):
         df.index.tz_localize("UTC") if df.index.tz is None else df.index.tz_convert("UTC")
     )
     return df
-
-
+ 
+ 
 def fetch_all(pairs) -> dict:
     """يجلب كل الأزواج بطلب واحد (أسرع بكثير من 27 طلباً منفصلاً)."""
     import yfinance as yf
-
+ 
     raw = yf.download(
         [f"{p}=X" for p in pairs], period="58d", interval="5m",
         progress=False, auto_adjust=False, group_by="ticker", threads=True,
@@ -179,12 +203,12 @@ def fetch_all(pairs) -> dict:
         df.index = df.index.tz_localize("UTC") if df.index.tz is None else df.index.tz_convert("UTC")
         out[p] = df
     return out
-
-
+ 
+ 
 def closed_only(df: pd.DataFrame, now: datetime) -> pd.DataFrame:
     return df[df.index + timedelta(minutes=CANDLE_MIN) <= now]
-
-
+ 
+ 
 # ================= تيليجرام =================
 def send_telegram(text: str, reply_to: int | None = None, markup: dict | None = None) -> dict:
     try:
@@ -201,8 +225,8 @@ def send_telegram(text: str, reply_to: int | None = None, markup: dict | None = 
     )
     resp.raise_for_status()
     return resp.json()
-
-
+ 
+ 
 # ================= الحالة =================
 def load_state() -> dict:
     if STATE_FILE.exists():
@@ -211,40 +235,40 @@ def load_state() -> dict:
         except json.JSONDecodeError:
             log.warning("ملف الحالة تالف، سيتم البدء من جديد")
     return {"pending": [], "last_signal": {}, "daily": {"date": "", "count": 0, "pairs": {}}}
-
-
+ 
+ 
 def save_state(state: dict) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
+ 
+ 
 def local_time(dt: datetime) -> str:
     return (dt + timedelta(hours=TZ_OFFSET)).strftime("%H:%M:%S")
-
-
+ 
+ 
 # ================= نص الإشارة =================
 def pretty_pair(pair: str) -> str:
     return f"{pair[:3]}/{pair[3:]}" if len(pair) == 6 else pair
-
-
+ 
+ 
 def rule_key(rule) -> str:
     return ":".join(f"{x:g}" for x in rule)
-
-
+ 
+ 
 def live_stats(state: dict, key: str, window: int = LIVE_WINDOW):
     rows = [r for r in state.get("first", []) if r.get("rule") == key][-window:]
     return sum(1 for r in rows if r["win"]), len(rows)
-
-
+ 
+ 
 def rule_paused(state: dict, key: str) -> bool:
     """يوقف القاعدة إن كانت نسبتها الحية (أول صفقة فقط) تحت الحد بعد 40 صفقة على الأقل."""
     w, n = live_stats(state, key)
     return n >= 40 and (w / n * 100) < LIVE_MIN
-
-
+ 
+ 
 def rule_name(rule) -> str:
     return f"RSI {rule[0]:g}/{rule[1]:g} + Bollinger {rule[2]:g}σ"
-
-
+ 
+ 
 def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=None, strategy=None) -> str:
     digits = 3 if pair.endswith("JPY") else 5
     arrow, word, tend = ("🟢", "CALL ⬆️", "Buy") if side == "call" else ("🔴", "PUT ⬇️", "Sell")
@@ -258,6 +282,8 @@ def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=No
         f"📈 Tend: {tend}",
     ]
     lines.append(f"⚡ Max: Compensation {MAX_STEPS - 1}" if MAX_STEPS > 1 else "⚡ No compensation")
+    if COMPENSATION_SILENT and MAX_STEPS > 1 and step == 1:
+        lines.append(f"ℹ️ If it loses, we do not post new messages: the next M5 candle is the same direction (up to {MAX_STEPS - 1} times). The final result is posted when the chain ends.")
     if step == 1:
         lines.append(f"📊 Historical win rate: {rate:.2f}% ({samples} trades)")
         if strategy:
@@ -269,16 +295,16 @@ def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=No
         warn = "⚠️ Trade with a small amount (1–2% of your balance). No profit is guaranteed."
     lines += ["", warn]
     return "\n".join(lines)
-
-
+ 
+ 
 def record_chain(state: dict, sig: dict, final: str, steps: int, now: datetime) -> None:
     """يسجّل النتيجة النهائية لسلسلة الصفقة (للملخص اليومي)، بما فيها الخسائر."""
     state.setdefault("history", []).append(
         {"ts": now.isoformat(), "pair": sig["pair"], "final": final, "steps": steps}
     )
     state["history"] = state["history"][-500:]
-
-
+ 
+ 
 # ================= النتائج والتعويض =================
 def check_results(state: dict, now: datetime, get_df) -> None:
     still_pending = []
@@ -290,7 +316,7 @@ def check_results(state: dict, now: datetime, get_df) -> None:
         if now < ready_at:
             still_pending.append(sig)
             continue
-
+ 
         df = get_df(sig["pair"])
         row = None
         if df is not None and result_open in df.index:
@@ -301,37 +327,57 @@ def check_results(state: dict, now: datetime, get_df) -> None:
             else:
                 still_pending.append(sig)
             continue
-
+ 
         exit_price = float(row["Close"])
         outcome = decide_result(sig["side"], sig["entry"], exit_price)
         origin = sig.get("origin_id") or sig["message_id"]
         log.info("نتيجة %s (مرحلة %d): %s (دخول %s ← خروج %s)",
                  sig["pair"], step, outcome, sig["entry"], exit_price)
-
+ 
         if step == 1 and outcome in ("win", "loss") and not sig.get("recorded"):
             state.setdefault("first", []).append(
                 {"rule": sig.get("rule_key", "?"), "win": outcome == "win", "ts": now.isoformat()}
             )
             state["first"] = state["first"][-1500:]
             sig["recorded"] = True
-
+ 
         def post_final(text: str, final: str) -> None:
             try:
-                send_telegram(text, reply_to=origin)
+                if RESULT_AS_REPLY:
+                    send_telegram(text, reply_to=origin)
+                else:
+                    send_telegram(f"{pretty_pair(sig['pair'])} — {text}")
             except Exception as exc:
                 log.error("فشل إرسال النتيجة: %s", exc)
                 still_pending.append(sig)
                 return
             record_chain(state, sig, final, step, now)
-
+ 
         if outcome == "win":
             post_final("WIN ✅" + (SUPERSCRIPT.get(step - 1, "") if step > 1 else ""), "win")
             continue
         if outcome == "draw":
             post_final("Draw ➖", "draw")
             continue
-
+ 
         # خسارة: إن بقيت محاولات تعويض لا ننشر الخسارة الآن، بل ننتظر نتيجة التعويض
+        if step < MAX_STEPS and COMPENSATION_SILENT:
+            # تعويض صامت: نتابع السلسلة داخلياً دون نشر أي رسالة، وننشر النتيجة النهائية فقط
+            still_pending.append(
+                {
+                    "pair": sig["pair"],
+                    "side": sig["side"],
+                    "entry": exit_price,
+                    "candle_open": result_open.isoformat(),
+                    "message_id": sig.get("message_id"),
+                    "origin_id": origin,
+                    "rule_key": sig.get("rule_key"),
+                    "step": step + 1,
+                    "recorded": True,
+                }
+            )
+            log.info("%s: خسارة المرحلة %d، المتابعة بصمت للمرحلة %d", sig["pair"], step, step + 1)
+            continue
         if step < MAX_STEPS:
             close_time = result_open + timedelta(minutes=CANDLE_MIN)
             if now - close_time > timedelta(minutes=MAX_DELAY_MIN):
@@ -339,7 +385,7 @@ def check_results(state: dict, now: datetime, get_df) -> None:
             else:
                 try:
                     text = build_signal_text(sig["pair"], sig["side"], close_time, exit_price, step + 1)
-                    resp = send_telegram(text, reply_to=origin, markup=REGISTER_MARKUP)
+                    resp = send_telegram(text, reply_to=origin if RESULT_AS_REPLY else None, markup=REGISTER_MARKUP)
                     still_pending.append(
                         {
                             "pair": sig["pair"],
@@ -358,16 +404,19 @@ def check_results(state: dict, now: datetime, get_df) -> None:
                     log.error("فشل نشر التعويض: %s", exc)
         post_final("Loss 💔", "loss")   # كل المحاولات خسرت (أو تعذر التعويض): الخسارة تُنشر ولا تُخفى
     state["pending"] = still_pending
-
-
+ 
+ 
 # ================= الإشارات الجديدة =================
 def publish_signals(state: dict, now: datetime, get_df) -> None:
+    if SEQUENTIAL and state["pending"]:
+        log.info("وضع التسلسل: بانتظار نتيجة الصفقة الحالية قبل نشر صفقة جديدة")
+        return
     today = (now + timedelta(hours=TZ_OFFSET)).strftime("%Y-%m-%d")
     if state["daily"].get("date") != today:
         state["daily"] = {"date": today, "count": 0, "pairs": {}}
     daily = state["daily"]
     daily.setdefault("pairs", {})
-
+ 
     closes = {}
     for pair in PAIRS:
         df = get_df(pair)
@@ -377,7 +426,7 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
         closes[pair] = df["Close"].astype(float)
     if not closes:
         return
-
+ 
     stats = {}
     for rule in RULES:
         stats[rule] = pooled_backtest(closes, rule)
@@ -385,35 +434,35 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
                  ":".join(f"{x:g}" for x in rule),
                  stats[rule]["call"][0], stats[rule]["call"][1],
                  stats[rule]["put"][0], stats[rule]["put"][1])
-
+ 
     for rule in RULES:
         w, n = live_stats(state, rule_key(rule))
         if n:
             log.info("النسبة الحية للقاعدة %s: %d/%d (%.0f%%)%s", rule_key(rule), w, n,
                      w / n * 100, " — موقوفة" if rule_paused(state, rule_key(rule)) else "")
-
+ 
     busy = {s["pair"] for s in state["pending"]}
     pairs = list(closes)
     random.shuffle(pairs)
-
+ 
     candidates = []
     for pair in pairs:
         if pair in busy:
             continue
         if daily["pairs"].get(pair, 0) >= MAX_PER_PAIR_PER_DAY:
             continue
-
+ 
         close = closes[pair]
         last_open = close.index[-1]
         close_time = last_open + timedelta(minutes=CANDLE_MIN)
         if now - close_time > timedelta(minutes=MAX_DELAY_MIN):
             log.info("%s: آخر شمعة قديمة (السوق مغلق أو تأخر التشغيل)", pair)
             continue
-
+ 
         last_sig = state["last_signal"].get(pair)
         if last_sig and now - datetime.fromisoformat(last_sig) < timedelta(minutes=COOLDOWN_MIN):
             continue
-
+ 
         best = None
         for rule in RULES:
             if rule_paused(state, rule_key(rule)):
@@ -433,7 +482,7 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
                      pair, rsi(close).iloc[-1], bb_z(close).iloc[-1])
             continue
         side, rate, samples, rule_used = best
-
+ 
         candidates.append(
             {
                 "pair": pair, "side": side, "rate": rate, "samples": samples, "rule": rule_used,
@@ -441,16 +490,16 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
                 "close_time": close_time, "strength": abs(float(bb_z(close).iloc[-1])),
             }
         )
-
+ 
     candidates.sort(key=lambda c: c["strength"], reverse=True)   # الأكثر تطرفاً أولاً
     published = 0
     for c in candidates:
         if daily["count"] >= MAX_SIGNALS_PER_DAY:
             log.info("تم بلوغ الحد اليومي للإشارات")
             break
-        if published >= MAX_NEW_PER_RUN:
+        if published >= MAX_NEW_PER_RUN or (SEQUENTIAL and published >= 1):
             break
-
+ 
         text = build_signal_text(
             c["pair"], c["side"], c["close_time"], c["entry"], 1, c["rate"], c["samples"], rule_name(c["rule"])
         )
@@ -459,7 +508,7 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
         except Exception as exc:
             log.error("فشل نشر إشارة %s: %s", c["pair"], exc)
             continue
-
+ 
         state["pending"].append(
             {
                 "pair": c["pair"],
@@ -477,8 +526,8 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
         daily["pairs"][c["pair"]] = daily["pairs"].get(c["pair"], 0) + 1
         published += 1
         log.info("تم نشر إشارة %s %s (%.1f%%)", c["pair"], c["side"], c["rate"])
-
-
+ 
+ 
 # ================= الملخص اليومي =================
 def build_summary_text(items: list, day_label: str, live_lines: list | None = None) -> str:
     first = sum(1 for i in items if i["final"] == "win" and i["steps"] == 1)
@@ -513,8 +562,8 @@ def build_summary_text(items: list, day_label: str, live_lines: list | None = No
         "⚠️ Trade with a small amount. No profit is guaranteed.",
         "⚠️ تداول بمبلغ صغير ولا ضمان للأرباح.",
     ])
-
-
+ 
+ 
 def maybe_post_summary(state: dict, now: datetime) -> None:
     due = now.replace(hour=SUMMARY_HOUR_UTC, minute=0, second=0, microsecond=0)
     if now < due:
@@ -540,12 +589,12 @@ def maybe_post_summary(state: dict, now: datetime) -> None:
         log.info("تم نشر الملخص اليومي (%d إشارة)", len(items))
     except Exception as exc:
         log.error("فشل نشر الملخص: %s", exc)
-
-
+ 
+ 
 # ================= التوقعات (تحليل وليس إشارات دخول) =================
 MARKET_NOTICES = os.environ.get("MARKET_NOTICES", "0").strip() == "1"
-
-
+ 
+ 
 def maybe_post_market_notice(state: dict, now: datetime) -> None:
     """رسالة عند إغلاق السوق (الجمعة مساءً) وأخرى عند إعادة فتحه (الأحد مساءً)."""
     if not MARKET_NOTICES:
@@ -572,8 +621,8 @@ def maybe_post_market_notice(state: dict, now: datetime) -> None:
             log.info("تم نشر إشعار فتح السوق")
         except Exception as exc:
             log.error("فشل إشعار الفتح: %s", exc)
-
-
+ 
+ 
 def market_open(now: datetime) -> bool:
     wd, h = now.weekday(), now.hour
     if wd == 5:
@@ -583,8 +632,8 @@ def market_open(now: datetime) -> bool:
     if wd == 4 and h >= 22:
         return False
     return True
-
-
+ 
+ 
 def session_of(hour_utc: int) -> str:
     if hour_utc < 6:
         return "Asia 🌏"
@@ -593,8 +642,8 @@ def session_of(hour_utc: int) -> str:
     if hour_utc < 18:
         return "New York 🌎"
     return "Late session 🌙"
-
-
+ 
+ 
 def analyze_pair(df: pd.DataFrame, pair: str):
     """تحليل بقواعد واضحة: اتجاه + دعم/مقاومة من نقطة ارتكاز أمس + RSI ساعة."""
     close = df["Close"].astype(float)
@@ -624,8 +673,8 @@ def analyze_pair(df: pd.DataFrame, pair: str):
     rng = float((h1.diff().abs().rolling(14).mean().iloc[-1]) / pip)
     return {"pair": pair, "bias": bias, "price": price, "rsi": r, "s1": float(s1),
             "r1": float(r1), "rng": rng, "digits": digits}
-
-
+ 
+ 
 def evaluate_forecasts(state: dict, now: datetime, get_df) -> None:
     """يقيّم التوقعات القديمة: هل تحرك السعر في الاتجاه المتوقع بعد FORECAST_CHECK_H ساعات؟"""
     keep = []
@@ -645,8 +694,8 @@ def evaluate_forecasts(state: dict, now: datetime, get_df) -> None:
             state.setdefault("fc_scored", []).append({"ok": ok, "ts": now.isoformat()})
     state["fc"] = keep[-300:]
     state["fc_scored"] = state.get("fc_scored", [])[-300:]
-
-
+ 
+ 
 def forecast_text(state: dict, session: str, rows: list) -> str:
     icon = {"Bullish": "📈", "Bearish": "📉", "Neutral": "➖"}
     lines = [f"📡 Market Forecast | توقعات السوق — {session}", ""]
@@ -666,8 +715,8 @@ def forecast_text(state: dict, session: str, rows: list) -> str:
         "ℹ️ تحليل بقواعد واضحة وليس ضماناً ولا نصيحة استثمارية.",
     ]
     return "\n".join(lines)
-
-
+ 
+ 
 def maybe_post_forecast(state: dict, now: datetime, get_df) -> None:
     if now.hour % FORECAST_EVERY_H != 0 or now.minute >= 15 or not market_open(now):
         return
@@ -701,16 +750,16 @@ def maybe_post_forecast(state: dict, now: datetime, get_df) -> None:
                 {"pair": a["pair"], "bias": a["bias"], "price": a["price"], "ts": now.isoformat()}
             )
     log.info("تم نشر توقعات %s (%d زوجاً)", session, len(rows))
-
-
+ 
+ 
 # ================= الدروس التعليمية (دورتان، كل درس بصورة) =================
 LESSON_HOURS = [int(x) for x in os.environ.get("LESSON_HOURS", "7,10,13,16,19").split(",") if x.strip()]
 ENABLE_SIGNALS = os.environ.get("ENABLE_SIGNALS", "1").strip() == "1"
 ENABLE_FORECASTS = os.environ.get("ENABLE_FORECASTS", "1").strip() == "1"
 LESSONS_FILE = Path(os.environ.get("LESSONS_FILE", "lessons.json"))
 COURSE_NAMES = {1: "الدورة 1: التداول والسوق", 2: "الدورة 2: التحليل والاستراتيجيات"}
-
-
+ 
+ 
 def lesson_text(lesson: dict, total_in_course: int) -> str:
     return (
         f"🎓 {COURSE_NAMES.get(lesson['course'], 'دورة')}\n"
@@ -719,8 +768,8 @@ def lesson_text(lesson: dict, total_in_course: int) -> str:
         "💡 تدرّب أولاً على حساب تجريبي مجاني.\n"
         "⚠️ التداول عالي المخاطرة وقد تخسر مبلغ الصفقة كاملاً. محتوى تعليمي وليس نصيحة مالية."
     )[:1020]
-
-
+ 
+ 
 def send_photo(photo_path: str, caption: str, markup: dict | None = None) -> dict:
     try:
         chat_id = int(CHANNEL_ID)
@@ -736,8 +785,8 @@ def send_photo(photo_path: str, caption: str, markup: dict | None = None) -> dic
         )
     resp.raise_for_status()
     return resp.json()
-
-
+ 
+ 
 def render_lesson_image(name: str) -> str | None:
     try:
         import lesson_images
@@ -750,8 +799,8 @@ def render_lesson_image(name: str) -> str | None:
     except Exception as exc:
         log.warning("تعذر رسم صورة الدرس %s: %s", name, exc)
         return None
-
-
+ 
+ 
 def maybe_post_lesson(state: dict, now: datetime) -> None:
     if now.hour not in LESSON_HOURS:
         return
@@ -782,7 +831,7 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     c, idx = chosen
     lesson = by_course[c][idx]
     caption = lesson_text(lesson, len(by_course[c]))
-    markup = {"inline_keyboard": [[{"text": "🎓 افتح حساباً تجريبياً مجاناً", "url": AFFILIATE_LINK}]]}
+    markup = {"inline_keyboard": [[{"text": "🎓 افتح حساباً تجريبياً مجاناً", "url": DEMO_LINK or AFFILIATE_LINK}]]}
     try:
         img = render_lesson_image(lesson.get("img", ""))
         if img:
@@ -796,20 +845,20 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     info["turn"] = int(info.get("turn", 0)) + 1
     info["last_slot"] = slot
     log.info("نُشر الدرس %s من الدورة %s", lesson["n"], c)
-
-
+ 
+ 
 def main() -> None:
     if not BOT_TOKEN or not CHANNEL_ID:
         log.error("BOT_TOKEN و CHANNEL_ID مطلوبان في متغيرات البيئة")
         sys.exit(1)
-
+ 
     now = datetime.now(timezone.utc)
     state = load_state()
     state.setdefault("history", [])
     cache: dict = {}
-
+ 
     bulk = {"loaded": False}
-
+ 
     def get_df(pair: str):
         if not bulk["loaded"]:
             bulk["loaded"] = True
@@ -826,7 +875,7 @@ def main() -> None:
                 raw = None
             cache[pair] = closed_only(raw, now) if raw is not None else None
         return cache[pair]
-
+ 
     try:
         check_results(state, now, get_df)
         maybe_post_summary(state, now)
@@ -838,7 +887,8 @@ def main() -> None:
             publish_signals(state, now, get_df)
     finally:
         save_state(state)
-
-
+ 
+ 
 if __name__ == "__main__":
     main()
+ 
