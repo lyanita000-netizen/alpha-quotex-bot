@@ -1,7 +1,7 @@
 name: get_chat_id
 on:
   workflow_dispatch:
-
+ 
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -10,20 +10,30 @@ jobs:
         env:
           TECH_TOKEN: ${{ secrets.TECH_TOKEN }}
         run: |
-          curl -s "https://api.telegram.org/bot${TECH_TOKEN}/getUpdates" -o updates.json
-          python3 - <<'EOF'
+          curl -s "https://api.telegram.org/bot${TECH_TOKEN}/getMe" -o me.json
+          curl -s "https://api.telegram.org/bot${TECH_TOKEN}/getUpdates?allowed_updates=%5B%22message%22,%22channel_post%22,%22my_chat_member%22%5D" -o updates.json
+          python3 - <<'PY'
           import json
+          me = json.load(open("me.json"))
+          if me.get("ok"):
+              print("Reading as bot: @" + me["result"].get("username", "?"))
+          else:
+              print("getMe error:", me.get("description"))
           d = json.load(open("updates.json"))
           if not d.get("ok"):
               print("Telegram error:", d.get("description"))
           seen = {}
+          n = 0
           for u in d.get("result", []):
+              n += 1
               m = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
               c = m.get("chat") or {}
               if c.get("id") is not None:
                   seen[c["id"]] = (c.get("type"), c.get("title") or c.get("username"))
+          print("updates received:", n)
           if not seen:
-              print("No chats yet: send a message in the group, then run again.")
-          for i, (t, n) in seen.items():
-              print(i, t, n)
-          EOF
+              print("No chats yet: write a new message in the channel/group, then run again.")
+          for i, (t, name) in seen.items():
+              print(i, t, name)
+          PY
+ 
