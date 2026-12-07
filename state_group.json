@@ -5,12 +5,9 @@
     "NZDUSD": "2026-12-07T01:40:26.147256+00:00"
   },
   "daily": {
-    "date": "2026-12-06",
-    "count": 2,
-    "pairs": {
-      "GBPAUD": 1,
-      "NZDUSD": 1
-    }
+    "date": "2026-12-07",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
