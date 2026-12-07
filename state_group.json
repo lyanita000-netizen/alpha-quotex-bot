@@ -3,12 +3,13 @@
     {
       "pair": "GBPAUD",
       "side": "call",
-      "entry": 1.97052001953125,
-      "candle_open": "2026-12-07T00:00:00+00:00",
+      "entry": 1.9701800346374512,
+      "candle_open": "2026-12-07T00:05:00+00:00",
       "message_id": 10,
       "origin_id": 10,
       "rule_key": "25:75:2.5",
-      "step": 1
+      "step": 2,
+      "recorded": true
     }
   ],
   "last_signal": {
@@ -23,5 +24,12 @@
   },
   "history": [],
   "last_summary": "2026-12-06T21:00:33.618338+00:00",
-  "notice_open": "2026-12-06"
+  "notice_open": "2026-12-06",
+  "first": [
+    {
+      "rule": "25:75:2.5",
+      "win": false,
+      "ts": "2026-12-07T00:10:32.925934+00:00"
+    }
+  ]
 }
