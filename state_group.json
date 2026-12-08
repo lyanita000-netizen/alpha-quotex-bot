@@ -21,26 +21,9 @@
     "CADJPY": "2026-12-08T02:05:28.142641+00:00"
   },
   "daily": {
-    "date": "2026-12-07",
-    "count": 24,
-    "pairs": {
-      "USDCAD": 1,
-      "USDJPY": 3,
-      "EURUSD": 1,
-      "EURGBP": 3,
-      "GBPJPY": 1,
-      "EURCAD": 1,
-      "GBPCHF": 2,
-      "AUDUSD": 2,
-      "AUDJPY": 2,
-      "AUDCAD": 1,
-      "AUDNZD": 2,
-      "NZDJPY": 1,
-      "CHFJPY": 1,
-      "EURCHF": 1,
-      "NZDCAD": 1,
-      "CADJPY": 1
-    }
+    "date": "2026-12-08",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
