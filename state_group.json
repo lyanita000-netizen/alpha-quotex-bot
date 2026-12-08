@@ -3,12 +3,12 @@
     {
       "pair": "EURCAD",
       "side": "call",
-      "entry": 1.5479099750518799,
-      "candle_open": "2026-12-08T07:50:00+00:00",
+      "entry": 1.547629952430725,
+      "candle_open": "2026-12-08T07:55:00+00:00",
       "message_id": 63,
       "origin_id": 63,
       "rule_key": "30:70:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
