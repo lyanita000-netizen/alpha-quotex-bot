@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "EURJPY",
-      "side": "put",
-      "entry": 174.8699951171875,
-      "candle_open": "2026-12-09T02:00:00+00:00",
-      "message_id": 92,
-      "origin_id": 92,
-      "rule_key": "30:70:2.5",
-      "step": 2,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-07T00:05:21.136599+00:00",
     "NZDUSD": "2026-12-09T01:10:26.936815+00:00",
@@ -293,6 +281,12 @@
       "pair": "NZDUSD",
       "final": "win",
       "steps": 1
+    },
+    {
+      "ts": "2026-12-09T02:10:36.272202+00:00",
+      "pair": "EURJPY",
+      "final": "win",
+      "steps": 2
     }
   ],
   "last_summary": "2026-12-08T21:00:31.326576+00:00",
