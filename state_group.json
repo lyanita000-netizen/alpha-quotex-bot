@@ -3,12 +3,12 @@
     {
       "pair": "CHFJPY",
       "side": "call",
-      "entry": 188.14700317382812,
-      "candle_open": "2026-12-09T19:05:00+00:00",
+      "entry": 188.1230010986328,
+      "candle_open": "2026-12-09T19:10:00+00:00",
       "message_id": 132,
       "origin_id": 132,
       "rule_key": "25:75:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
