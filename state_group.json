@@ -25,23 +25,9 @@
     "GBPUSD": "2026-12-09T06:40:28.832817+00:00"
   },
   "daily": {
-    "date": "2026-12-08",
-    "count": 20,
-    "pairs": {
-      "EURCAD": 2,
-      "EURGBP": 2,
-      "EURUSD": 1,
-      "EURNZD": 2,
-      "NZDCAD": 1,
-      "AUDCAD": 1,
-      "GBPNZD": 1,
-      "USDJPY": 4,
-      "GBPCHF": 1,
-      "GBPJPY": 1,
-      "NZDUSD": 1,
-      "EURJPY": 2,
-      "GBPUSD": 1
-    }
+    "date": "2026-12-09",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
