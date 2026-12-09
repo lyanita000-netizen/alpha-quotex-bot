@@ -3,12 +3,12 @@
     {
       "pair": "USDCAD",
       "side": "call",
-      "entry": 1.4237600564956665,
-      "candle_open": "2026-12-09T13:05:00+00:00",
+      "entry": 1.423200011253357,
+      "candle_open": "2026-12-09T13:10:00+00:00",
       "message_id": 122,
       "origin_id": 122,
       "rule_key": "30:70:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
