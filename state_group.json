@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "NZDCAD",
-      "side": "put",
-      "entry": 0.7767900228500366,
-      "candle_open": "2026-12-09T15:10:00+00:00",
-      "message_id": 130,
-      "origin_id": 130,
-      "rule_key": "20:80:2",
-      "step": 2,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-07T00:05:21.136599+00:00",
     "NZDUSD": "2026-12-09T01:10:26.936815+00:00",
@@ -410,6 +398,12 @@
       "pair": "AUDCAD",
       "final": "loss",
       "steps": 4
+    },
+    {
+      "ts": "2026-12-09T15:20:25.264148+00:00",
+      "pair": "NZDCAD",
+      "final": "win",
+      "steps": 2
     }
   ],
   "last_summary": "2026-12-08T21:00:31.326576+00:00",
