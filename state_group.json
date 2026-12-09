@@ -3,12 +3,12 @@
     {
       "pair": "EURGBP",
       "side": "call",
-      "entry": 0.8341799974441528,
-      "candle_open": "2026-12-09T07:45:00+00:00",
+      "entry": 0.8339999914169312,
+      "candle_open": "2026-12-09T07:50:00+00:00",
       "message_id": 108,
       "origin_id": 108,
       "rule_key": "25:75:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
