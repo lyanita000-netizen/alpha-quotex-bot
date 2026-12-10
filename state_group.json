@@ -1,12 +1,12 @@
 {
   "pending": [
     {
-      "pair": "NZDCAD",
+      "pair": "CADCHF",
       "side": "call",
-      "entry": 0.7747600078582764,
-      "candle_open": "2026-12-10T06:30:00+00:00",
-      "message_id": 157,
-      "origin_id": 157,
+      "entry": 0.5955700278282166,
+      "candle_open": "2026-12-10T06:35:00+00:00",
+      "message_id": 159,
+      "origin_id": 159,
       "rule_key": "30:70:2.5",
       "step": 1
     }
@@ -36,11 +36,11 @@
     "GBPUSD": "2026-12-09T06:40:28.832817+00:00",
     "GBPCAD": "2026-12-09T09:45:28.266024+00:00",
     "AUDCHF": "2026-12-10T01:45:26.948876+00:00",
-    "CADCHF": "2026-12-10T05:35:26.946467+00:00"
+    "CADCHF": "2026-12-10T06:40:24.971785+00:00"
   },
   "daily": {
     "date": "2026-12-09",
-    "count": 27,
+    "count": 28,
     "pairs": {
       "GBPJPY": 3,
       "EURCHF": 2,
@@ -55,7 +55,7 @@
       "AUDCAD": 1,
       "NZDCAD": 2,
       "CHFJPY": 1,
-      "CADCHF": 3,
+      "CADCHF": 4,
       "CADJPY": 1,
       "NZDJPY": 1,
       "USDJPY": 2
@@ -492,6 +492,12 @@
       "ts": "2026-12-10T05:40:22.624395+00:00",
       "pair": "CADCHF",
       "final": "win",
+      "steps": 1
+    },
+    {
+      "ts": "2026-12-10T06:40:24.971785+00:00",
+      "pair": "NZDCAD",
+      "final": "draw",
       "steps": 1
     }
   ],
