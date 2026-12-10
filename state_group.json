@@ -28,27 +28,9 @@
     "CADCHF": "2026-12-10T06:40:24.971785+00:00"
   },
   "daily": {
-    "date": "2026-12-09",
-    "count": 28,
-    "pairs": {
-      "GBPJPY": 3,
-      "EURCHF": 2,
-      "EURGBP": 1,
-      "GBPCAD": 1,
-      "EURCAD": 1,
-      "EURJPY": 1,
-      "AUDUSD": 1,
-      "GBPCHF": 1,
-      "USDCAD": 2,
-      "AUDCHF": 3,
-      "AUDCAD": 1,
-      "NZDCAD": 2,
-      "CHFJPY": 1,
-      "CADCHF": 4,
-      "CADJPY": 1,
-      "NZDJPY": 1,
-      "USDJPY": 2
-    }
+    "date": "2026-12-10",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
