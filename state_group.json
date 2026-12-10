@@ -3,12 +3,12 @@
     {
       "pair": "GBPNZD",
       "side": "put",
-      "entry": 2.409130096435547,
-      "candle_open": "2026-12-10T07:45:00+00:00",
+      "entry": 2.4096601009368896,
+      "candle_open": "2026-12-10T07:50:00+00:00",
       "message_id": 165,
       "origin_id": 165,
       "rule_key": "20:80:2",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
