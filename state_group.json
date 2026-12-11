@@ -1,28 +1,6 @@
 {
   "pending": [
     {
-      "pair": "NZDUSD",
-      "side": "call",
-      "entry": 0.5376633405685425,
-      "candle_open": "2026-12-11T14:55:00+00:00",
-      "message_id": 247,
-      "origin_id": 247,
-      "rule_key": "30:70:2.5",
-      "step": 3,
-      "recorded": true
-    },
-    {
-      "pair": "USDCAD",
-      "side": "put",
-      "entry": 1.4384700059890747,
-      "candle_open": "2026-12-11T14:55:00+00:00",
-      "message_id": 250,
-      "origin_id": 250,
-      "rule_key": "30:70:2.5",
-      "step": 2,
-      "recorded": true
-    },
-    {
       "pair": "AUDJPY",
       "side": "call",
       "entry": 104.91400146484375,
@@ -30,7 +8,8 @@
       "message_id": 253,
       "origin_id": 253,
       "rule_key": "25:75:2.5",
-      "step": 1
+      "step": 1,
+      "recorded": true
     }
   ],
   "last_signal": {
@@ -787,6 +766,18 @@
       "pair": "EURUSD",
       "final": "draw",
       "steps": 1
+    },
+    {
+      "ts": "2026-12-11T15:05:24.785836+00:00",
+      "pair": "NZDUSD",
+      "final": "win",
+      "steps": 3
+    },
+    {
+      "ts": "2026-12-11T15:05:24.785836+00:00",
+      "pair": "USDCAD",
+      "final": "win",
+      "steps": 2
     }
   ],
   "last_summary": "2026-12-10T21:00:39.940511+00:00",
@@ -1371,6 +1362,11 @@
       "rule": "30:70:2.5",
       "win": false,
       "ts": "2026-12-11T15:00:32.607818+00:00"
+    },
+    {
+      "rule": "25:75:2.5",
+      "win": true,
+      "ts": "2026-12-11T15:05:24.785836+00:00"
     }
   ]
 }
