@@ -1,31 +1,31 @@
 name: auto_signals
- 
+
 on:
   schedule:
     - cron: "*/5 * * * 1-5"   # كل 5 دقائق من الاثنين إلى الجمعة
   workflow_dispatch:           # يسمح بالتشغيل اليدوي من تبويب Actions
- 
+
 permissions:
   contents: write              # لحفظ ملف state.json
- 
+
 concurrency:
   group: auto-signals
   cancel-in-progress: false
- 
+
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
- 
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
- 
+
       - name: Install dependencies
         run: pip install -r requirements.txt
- 
+
       - name: Run signal bot
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
@@ -35,7 +35,7 @@ jobs:
           LESSON_HOURS: "7,10,13,16,19"   # ساعات نشر الدروس (UTC)
           DEMO_LINK: "https://broker-qx.pro/sign-up/fast/?lid=2446931"
         run: python signal_sender.py
- 
+
       - name: Run signals channel bot (Quotex M5 candles)
         continue-on-error: true   # لا يوقف نشر الدروس إن فشل
         env:
@@ -51,13 +51,17 @@ jobs:
           MARKET_NOTICES: "1"       # رسالة عند إغلاق السوق الجمعة وفتحه الأحد
           RESULT_AS_REPLY: "0"      # النتيجة رسالة مستقلة تحت الصفقة وليست رداً
           SEQUENTIAL: "1"           # صفقة واحدة: ننتظر نتيجتها ثم ننتقل لتحليل غيرها
+          MAX_PENDING: "3"          # حتى 3 صفقات مفتوحة معاً لرفع العدد اليومي (1 = صفقة واحدة فقط)
+          TZ_OFFSET: "0"            # توقيت UTC كما يعرضه شارت Quotex
+          TZ_LABEL: "UTC"
+          SHOW_LINK_IN_TEXT: "1"    # رابط التسجيل مكتوباً داخل رسالة الصفقة
           COMPENSATION_SILENT: "1"  # لا رسائل تعويض: ننشر فقط WIN / WIN¹ / WIN² / WIN³ / Loss
           MAX_STEPS: "4"            # الصفقة + 3 تعويضات
           MAX_NEW_PER_RUN: "10"
           MAX_SIGNALS_PER_DAY: "250"
           MAX_PER_PAIR_PER_DAY: "15"
         run: python signal_sender.py
- 
+
       - name: Save state
         run: |
           git config user.name "signal-bot"
@@ -65,4 +69,3 @@ jobs:
           git add state.json
           if [ -f state_group.json ]; then git add state_group.json; fi
           git diff --staged --quiet || (git commit -m "update state" && git pull --rebase -X theirs origin main && git push)
- 
