@@ -3,12 +3,12 @@
     {
       "pair": "GBPCHF",
       "side": "call",
-      "entry": 1.1114399433135986,
-      "candle_open": "2026-12-11T08:05:00+00:00",
+      "entry": 1.1112799644470215,
+      "candle_open": "2026-12-11T08:10:00+00:00",
       "message_id": 237,
       "origin_id": 237,
       "rule_key": "30:70:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
