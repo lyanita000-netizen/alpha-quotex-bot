@@ -35,6 +35,9 @@ AFFILIATE_LINK = os.environ.get(
 )
 RESULT_AS_REPLY = os.environ.get("RESULT_AS_REPLY", "1").strip() == "1"   # 0 = النتيجة رسالة مستقلة بدل رد
 SEQUENTIAL = os.environ.get("SEQUENTIAL", "0").strip() == "1"            # 1 = صفقة واحدة في كل مرة، وننتظر نتيجتها
+MAX_PENDING = max(1, int(os.environ.get("MAX_PENDING", "1")))            # أقصى عدد صفقات مفتوحة معاً في وضع التسلسل (1 = صفقة واحدة)
+TZ_LABEL = os.environ.get("TZ_LABEL", "Quotex time").strip()             # اسم التوقيت الظاهر في الرسالة (مثلاً UTC)
+SHOW_LINK_IN_TEXT = os.environ.get("SHOW_LINK_IN_TEXT", "0").strip() == "1"   # 1 = رابط التسجيل مكتوباً في نص الإشارة
 COMPENSATION_SILENT = os.environ.get("COMPENSATION_SILENT", "0").strip() == "1"  # 1 = لا ننشر رسائل التعويض، فقط النتيجة النهائية
 DEMO_LINK = os.environ.get("DEMO_LINK", "").strip()              # رابط الحساب التجريبي المجاني (اختياري)
 DOWNLOAD_LINK = os.environ.get("DOWNLOAD_LINK", "").strip()      # رابط تحميل تطبيق المنصة (اختياري)
@@ -277,9 +280,9 @@ def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=No
         lines.append(f"🔁 Compensation {step - 1}")
     lines += [
         f"{arrow} {word}",
-        f"🕒 Entry: {local_time(close_time)} (Quotex time)",
+        f"🕒 Entry: {local_time(close_time)} ({TZ_LABEL})",
         f"🎯 Entry price: {entry:.{digits}f}",
-        f"📈 Tend: {tend}",
+        f"📈 Trend: {tend}",
     ]
     lines.append(f"⚡ Max: Compensation {MAX_STEPS - 1}" if MAX_STEPS > 1 else "⚡ No compensation")
     if COMPENSATION_SILENT and MAX_STEPS > 1 and step == 1:
@@ -294,6 +297,8 @@ def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=No
     else:
         warn = "⚠️ Trade with a small amount (1–2% of your balance). No profit is guaranteed."
     lines += ["", warn]
+    if SHOW_LINK_IN_TEXT and AFFILIATE_LINK and step == 1:
+        lines += ["", f"🔗 Register | سجّل الآن (affiliate link, I may earn a commission): {AFFILIATE_LINK}"]
     return "\n".join(lines)
  
  
@@ -408,8 +413,8 @@ def check_results(state: dict, now: datetime, get_df) -> None:
  
 # ================= الإشارات الجديدة =================
 def publish_signals(state: dict, now: datetime, get_df) -> None:
-    if SEQUENTIAL and state["pending"]:
-        log.info("وضع التسلسل: بانتظار نتيجة الصفقة الحالية قبل نشر صفقة جديدة")
+    if SEQUENTIAL and len(state["pending"]) >= MAX_PENDING:
+        log.info("وضع التسلسل: %d صفقة مفتوحة (الحد %d)، بانتظار النتائج", len(state["pending"]), MAX_PENDING)
         return
     today = (now + timedelta(hours=TZ_OFFSET)).strftime("%Y-%m-%d")
     if state["daily"].get("date") != today:
@@ -493,11 +498,12 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
  
     candidates.sort(key=lambda c: c["strength"], reverse=True)   # الأكثر تطرفاً أولاً
     published = 0
+    free_slots = MAX_PENDING - len(state["pending"])   # الخانات الفارغة قبل بدء النشر
     for c in candidates:
         if daily["count"] >= MAX_SIGNALS_PER_DAY:
             log.info("تم بلوغ الحد اليومي للإشارات")
             break
-        if published >= MAX_NEW_PER_RUN or (SEQUENTIAL and published >= 1):
+        if published >= MAX_NEW_PER_RUN or (SEQUENTIAL and published >= free_slots):
             break
  
         text = build_signal_text(
