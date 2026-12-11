@@ -3,12 +3,12 @@
     {
       "pair": "EURJPY",
       "side": "put",
-      "entry": 174.70399475097656,
-      "candle_open": "2026-12-11T09:55:00+00:00",
+      "entry": 174.7989959716797,
+      "candle_open": "2026-12-11T10:00:00+00:00",
       "message_id": 243,
       "origin_id": 243,
       "rule_key": "30:70:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
