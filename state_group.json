@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "EURCAD",
-      "side": "put",
-      "entry": 1.5551899671554565,
-      "candle_open": "2026-12-11T08:20:00+00:00",
-      "message_id": 241,
-      "origin_id": 241,
-      "rule_key": "20:80:2",
-      "step": 1,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-10T11:20:26.635077+00:00",
     "NZDUSD": "2026-12-11T00:25:29.685948+00:00",
@@ -728,6 +716,12 @@
     {
       "ts": "2026-12-11T08:25:36.568470+00:00",
       "pair": "AUDCHF",
+      "final": "win",
+      "steps": 1
+    },
+    {
+      "ts": "2026-12-11T08:35:28.005894+00:00",
+      "pair": "EURCAD",
       "final": "win",
       "steps": 1
     }
