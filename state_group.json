@@ -3,12 +3,12 @@
     {
       "pair": "EURCHF",
       "side": "call",
-      "entry": 0.9302999973297119,
-      "candle_open": "2026-12-11T00:30:00+00:00",
+      "entry": 0.9302600026130676,
+      "candle_open": "2026-12-11T00:35:00+00:00",
       "message_id": 221,
       "origin_id": 221,
       "rule_key": "20:80:2",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
