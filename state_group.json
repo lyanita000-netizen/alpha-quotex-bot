@@ -3,12 +3,12 @@
     {
       "pair": "AUDJPY",
       "side": "call",
-      "entry": 104.69999694824219,
-      "candle_open": "2026-12-14T14:45:00+00:00",
+      "entry": 104.65899658203125,
+      "candle_open": "2026-12-14T14:50:00+00:00",
       "message_id": 316,
       "origin_id": 316,
       "rule_key": "25:75:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
