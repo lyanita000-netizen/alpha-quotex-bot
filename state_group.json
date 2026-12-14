@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "AUDJPY",
-      "side": "call",
-      "entry": 104.60299682617188,
-      "candle_open": "2026-12-14T14:55:00+00:00",
-      "message_id": 316,
-      "origin_id": 316,
-      "rule_key": "25:75:2.5",
-      "step": 4,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-10T11:20:26.635077+00:00",
     "NZDUSD": "2026-12-14T00:05:27.666053+00:00",
@@ -937,6 +925,12 @@
       "pair": "AUDNZD",
       "final": "win",
       "steps": 2
+    },
+    {
+      "ts": "2026-12-14T15:05:27.349137+00:00",
+      "pair": "AUDJPY",
+      "final": "win",
+      "steps": 4
     }
   ],
   "last_summary": "2026-12-13T21:00:29.145784+00:00",
