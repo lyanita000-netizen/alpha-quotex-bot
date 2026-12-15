@@ -3,12 +3,12 @@
     {
       "pair": "AUDNZD",
       "side": "call",
-      "entry": 1.2022700309753418,
-      "candle_open": "2026-12-15T15:00:00+00:00",
+      "entry": 1.2020299434661865,
+      "candle_open": "2026-12-15T15:05:00+00:00",
       "message_id": 369,
       "origin_id": 369,
       "rule_key": "30:70:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
