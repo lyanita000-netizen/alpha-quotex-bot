@@ -3,12 +3,12 @@
     {
       "pair": "AUDUSD",
       "side": "call",
-      "entry": 0.6425496339797974,
-      "candle_open": "2026-12-16T00:10:00+00:00",
+      "entry": 0.6421782970428467,
+      "candle_open": "2026-12-16T00:15:00+00:00",
       "message_id": 392,
       "origin_id": 392,
       "rule_key": "25:75:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
