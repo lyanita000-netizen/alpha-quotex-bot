@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "EURUSD",
-      "side": "call",
-      "entry": 1.0751532316207886,
-      "candle_open": "2026-12-16T02:10:00+00:00",
-      "message_id": 394,
-      "origin_id": 394,
-      "rule_key": "30:70:2.5",
-      "step": 3,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-15T09:55:26.716814+00:00",
     "NZDUSD": "2026-12-14T00:05:27.666053+00:00",
@@ -1153,6 +1141,12 @@
       "pair": "AUDUSD",
       "final": "win",
       "steps": 4
+    },
+    {
+      "ts": "2026-12-16T02:20:27.847749+00:00",
+      "pair": "EURUSD",
+      "final": "draw",
+      "steps": 3
     }
   ],
   "last_summary": "2026-12-15T21:00:30.325415+00:00",
