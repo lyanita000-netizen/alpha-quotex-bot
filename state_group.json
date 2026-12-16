@@ -3,12 +3,12 @@
     {
       "pair": "GBPCAD",
       "side": "call",
-      "entry": 1.8426799774169922,
-      "candle_open": "2026-12-16T12:10:00+00:00",
+      "entry": 1.8415299654006958,
+      "candle_open": "2026-12-16T12:15:00+00:00",
       "message_id": 424,
       "origin_id": 424,
       "rule_key": "25:75:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
