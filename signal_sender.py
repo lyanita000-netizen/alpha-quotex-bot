@@ -100,6 +100,8 @@ CANDLE_MIN = 5            # فريم M5، والصفقة مدتها شمعة و�
 RSI_PERIOD = 14
 BB_PERIOD = 20
 # القواعد المعتمدة (نجحت في الباكتست بشروط 99%) بصيغة  RSI_منخفض:RSI_مرتفع:بولنجر ، افصل بينها بفاصلة.
+#   صيغة اختيارية رابعة = فترة RSI (الافتراضي 14)، مثل 10:90:2.0:7  = RSI7 (C4)
+#   35:65:2.5  = B2 (57.3%)
 #   25:75:2.5  = الأقوى (61.4%)      20:80:2.0 = إضافية (59.9%)      30:70:2.5 = أكثر إشارات (58.2%)
 RULES = [
     tuple(float(x) for x in r.split(":"))
@@ -130,8 +132,9 @@ def bb_z(close: pd.Series, period: int = BB_PERIOD) -> pd.Series:
  
 def signal_series(close: pd.Series, rule=None) -> pd.Series:
     """+1 = call ، -1 = put ، 0 = لا إشارة (لكل شمعة)."""
-    low, high, zmax = rule or RULES[0]
-    r = rsi(close)
+    rule = rule or RULES[0]
+    low, high, zmax = rule[:3]
+    r = rsi(close, int(rule[3])) if len(rule) > 3 else rsi(close)   # العنصر الرابع (اختياري) = فترة RSI
     z = bb_z(close)
     call = (r < low) & (z < -zmax)
     put = (r > high) & (z > zmax)
@@ -269,7 +272,8 @@ def rule_paused(state: dict, key: str) -> bool:
  
  
 def rule_name(rule) -> str:
-    return f"RSI {rule[0]:g}/{rule[1]:g} + Bollinger {rule[2]:g}σ"
+    per = f"{int(rule[3])}" if len(rule) > 3 else ""
+    return f"RSI{per} {rule[0]:g}/{rule[1]:g} + Bollinger {rule[2]:g}σ"
  
  
 def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=None, strategy=None) -> str:
@@ -307,7 +311,7 @@ def record_chain(state: dict, sig: dict, final: str, steps: int, now: datetime) 
     state.setdefault("history", []).append(
         {"ts": now.isoformat(), "pair": sig["pair"], "final": final, "steps": steps}
     )
-    state["history"] = state["history"][-500:]
+    state["history"] = state["history"][-2000:]
  
  
 # ================= النتائج والتعويض =================
@@ -853,6 +857,146 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     log.info("نُشر الدرس %s من الدورة %s", lesson["n"], c)
  
  
+ 
+# ================= وضع نهاية الأسبوع: ملخص أسبوعي + منشورات تعليمية =================
+WEEKEND_MODE = os.environ.get("WEEKEND_MODE", "0").strip() == "1"
+WEEKLY_SUMMARY = os.environ.get("WEEKLY_SUMMARY", "0").strip() == "1"
+WEEKLY_HOUR_UTC = int(os.environ.get("WEEKLY_HOUR_UTC", "21"))
+WEEKEND_POSTS_FILE = Path(os.environ.get("WEEKEND_POSTS_FILE", "weekend_posts.json"))
+WEEKEND_SAT_HOURS = [int(x) for x in os.environ.get("WEEKEND_SAT_HOURS", "8,13,18").split(",") if x.strip()]
+WEEKEND_SUN_HOURS = [int(x) for x in os.environ.get("WEEKEND_SUN_HOURS", "9,14").split(",") if x.strip()]
+PREOPEN_HOUR = int(os.environ.get("PREOPEN_HOUR", "20"))
+WEEKEND_GRACE_H = 3      # لا ننشر منشوراً فاته موعده بأكثر من 3 ساعات
+ 
+DAY_AR = {0: "الاثنين", 1: "الثلاثاء", 2: "الأربعاء", 3: "الخميس", 4: "الجمعة"}
+ 
+ 
+def build_weekly_text(items: list, label: str) -> str:
+    first = sum(1 for i in items if i["final"] == "win" and i["steps"] == 1)
+    comp = sum(1 for i in items if i["final"] == "win" and i["steps"] > 1)
+    lost = sum(1 for i in items if i["final"] == "loss")
+    draw = sum(1 for i in items if i["final"] == "draw")
+    decided = first + comp + lost
+    rate = f"{(first + comp) / decided * 100:.0f}%" if decided else "-"
+    rate1 = f"{first / decided * 100:.0f}%" if decided else "-"
+    per_day: dict = {}
+    for i in items:
+        d = datetime.fromisoformat(i["ts"]).weekday()
+        per_day.setdefault(d, []).append(i)
+    day_lines = []
+    for d in sorted(per_day):
+        if d not in DAY_AR:
+            continue
+        g = per_day[d]
+        f_ = sum(1 for i in g if i["final"] == "win" and i["steps"] == 1)
+        l_ = sum(1 for i in g if i["final"] == "loss")
+        dec = f_ + sum(1 for i in g if i["final"] == "win" and i["steps"] > 1) + l_
+        r1 = f"{f_ / dec * 100:.0f}%" if dec else "-"
+        day_lines.append(f"• {DAY_AR[d]}: {len(g)} إشارة | ربح من الأولى {r1} | خسائر كاملة {l_}")
+    return "\n".join([
+        f"📅 Weekly Summary | ملخص الأسبوع — {label}",
+        "",
+        f"Finished signals | إشارات منتهية: {len(items)}",
+        f"✅ Wins (first trade) | ربح من الصفقة الأولى: {first}",
+        f"🔁 Wins after compensation | ربح بعد التعويض: {comp}",
+        f"💔 Losses (after compensation) | خسارة بعد التعويض: {lost}",
+        f"➖ Draws | تعادل: {draw}",
+        "",
+        f"📈 Overall win rate | النسبة الإجمالية: {rate}",
+        f"🎯 First-trade win rate | الربح من الصفقة الأولى: {rate1}",
+        "",
+        "🗓 تفصيل الأيام:",
+    ] + day_lines + [
+        "",
+        "ℹ️ أرقام حقيقية وتشمل الخسائر. النتائج محسوبة من أسعار السوق وليست حساباً حقيقياً. التعويض يتطلب مبلغاً أكبر، والخسارة بعده أكبر.",
+        "🔒 السوق مغلق حتى مساء الأحد. لا ضمان للأرباح والتداول فيه مخاطرة عالية.",
+    ])
+ 
+ 
+def maybe_post_weekly_summary(state: dict, now: datetime) -> None:
+    if not WEEKLY_SUMMARY or now.weekday() != 4 or now.hour < WEEKLY_HOUR_UTC or now.hour >= 22:
+        return
+    key = now.strftime("%G-W%V")
+    if state.get("weekly_posted") == key:
+        return
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = monday - timedelta(hours=2)          # الأحد 22:00 UTC (فتح السوق)
+    items = [h for h in state.get("history", []) if start < datetime.fromisoformat(h["ts"]) <= now]
+    if not items:
+        state["weekly_posted"] = key
+        return
+    label = f"{(monday + timedelta(hours=1)).strftime('%d/%m')} – {(now + timedelta(hours=1)).strftime('%d/%m/%Y')}"
+    try:
+        send_telegram(build_weekly_text(items, label))
+        state["weekly_posted"] = key
+        log.info("تم نشر الملخص الأسبوعي (%d إشارة)", len(items))
+    except Exception as exc:
+        log.error("فشل الملخص الأسبوعي: %s", exc)
+ 
+ 
+def _load_weekend_posts() -> dict:
+    try:
+        return json.loads(WEEKEND_POSTS_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        log.error("تعذّر قراءة %s: %s", WEEKEND_POSTS_FILE, exc)
+        return {}
+ 
+ 
+def _weekend_markup() -> dict | None:
+    row = []
+    if LESSONS_LINK:
+        row.append({"text": "🎓 قناة الدروس المجانية", "url": LESSONS_LINK})
+    if DEMO_LINK:
+        row.append({"text": "🎮 حساب تجريبي مجاني", "url": DEMO_LINK})
+    return {"inline_keyboard": [row]} if row else None
+ 
+ 
+def maybe_post_weekend(state: dict, now: datetime) -> None:
+    """منشورات تعليمية في عطلة السوق (السبت والأحد قبل الفتح) لتبقى القناة حيّة، بلا إشارات."""
+    if not WEEKEND_MODE or market_open(now):
+        return
+    wd, hour = now.weekday(), now.hour
+    if wd == 5:
+        slots, kind = WEEKEND_SAT_HOURS, "post"
+    elif wd == 6 and hour < 22:
+        slots, kind = WEEKEND_SUN_HOURS, "post"
+    else:
+        return
+    date = now.strftime("%Y-%m-%d")
+    posted = state.setdefault("weekend_posted", [])
+    data = _load_weekend_posts()
+    pool = data.get("posts", [])
+    if wd == 6 and hour >= PREOPEN_HOUR and f"{date}@pre" not in posted and data.get("pre_open"):
+        n = state.get("pre_idx", 0)
+        text = data["pre_open"][n % len(data["pre_open"])]["text"]
+        try:
+            send_telegram(text, markup=_weekend_markup())
+            posted.append(f"{date}@pre")
+            state["pre_idx"] = n + 1
+            state["weekend_posted"] = posted[-30:]
+            log.info("تم نشر منشور ما قبل الفتح")
+        except Exception as exc:
+            log.error("فشل منشور ما قبل الفتح: %s", exc)
+        return
+    if not pool:
+        return
+    for h in slots:
+        slot = f"{date}@{h}"
+        if slot in posted or not (h <= hour < h + WEEKEND_GRACE_H):
+            continue
+        n = state.get("weekend_idx", 0)
+        post = pool[n % len(pool)]
+        try:
+            send_telegram(post["text"], markup=_weekend_markup())
+            posted.append(slot)
+            state["weekend_idx"] = n + 1
+            state["weekend_posted"] = posted[-30:]
+            log.info("تم نشر منشور العطلة: %s", post.get("title", ""))
+        except Exception as exc:
+            log.error("فشل منشور العطلة: %s", exc)
+        return
+ 
+ 
 def main() -> None:
     if not BOT_TOKEN or not CHANNEL_ID:
         log.error("BOT_TOKEN و CHANNEL_ID مطلوبان في متغيرات البيئة")
@@ -888,7 +1032,9 @@ def main() -> None:
         if ENABLE_FORECASTS:
             maybe_post_forecast(state, now, get_df)
         maybe_post_lesson(state, now)
+        maybe_post_weekly_summary(state, now)
         maybe_post_market_notice(state, now)
+        maybe_post_weekend(state, now)
         if ENABLE_SIGNALS:
             publish_signals(state, now, get_df)
     finally:
