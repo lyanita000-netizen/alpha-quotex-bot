@@ -3,12 +3,12 @@
     {
       "pair": "AUDCAD",
       "side": "put",
-      "entry": 0.9271600246429443,
-      "candle_open": "2026-12-17T00:55:00+00:00",
+      "entry": 0.9272000193595886,
+      "candle_open": "2026-12-17T01:00:00+00:00",
       "message_id": 477,
       "origin_id": 477,
       "rule_key": "10:90:2:7",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
