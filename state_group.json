@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "USDCHF",
-      "side": "put",
-      "entry": 0.8729699850082397,
-      "candle_open": "2026-12-17T04:30:00+00:00",
-      "message_id": 483,
-      "origin_id": 483,
-      "rule_key": "35:65:2.5",
-      "step": 3,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-17T00:30:28.042382+00:00",
     "NZDUSD": "2026-12-16T23:40:24.651358+00:00",
@@ -1423,6 +1411,12 @@
       "pair": "GBPNZD",
       "final": "win",
       "steps": 2
+    },
+    {
+      "ts": "2026-12-17T04:40:28.179659+00:00",
+      "pair": "USDCHF",
+      "final": "win",
+      "steps": 3
     }
   ],
   "last_summary": "2026-12-16T21:00:28.146613+00:00",
