@@ -3,12 +3,12 @@
     {
       "pair": "EURCAD",
       "side": "put",
-      "entry": 1.5462599992752075,
-      "candle_open": "2026-12-17T08:25:00+00:00",
+      "entry": 1.5465400218963623,
+      "candle_open": "2026-12-17T08:30:00+00:00",
       "message_id": 497,
       "origin_id": 497,
       "rule_key": "35:65:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
