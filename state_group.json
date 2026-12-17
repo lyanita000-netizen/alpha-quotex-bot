@@ -30,31 +30,9 @@
     "USDCHF": "2026-12-15T18:00:33.247754+00:00"
   },
   "daily": {
-    "date": "2026-12-16",
-    "count": 38,
-    "pairs": {
-      "AUDUSD": 2,
-      "EURUSD": 3,
-      "USDJPY": 3,
-      "EURCHF": 3,
-      "AUDJPY": 1,
-      "GBPCHF": 3,
-      "EURNZD": 3,
-      "EURJPY": 4,
-      "USDCAD": 2,
-      "CADJPY": 1,
-      "GBPCAD": 1,
-      "AUDCHF": 2,
-      "EURAUD": 1,
-      "EURCAD": 1,
-      "EURGBP": 2,
-      "NZDCAD": 1,
-      "CADCHF": 1,
-      "AUDNZD": 1,
-      "GBPNZD": 1,
-      "CHFJPY": 1,
-      "NZDUSD": 1
-    }
+    "date": "2026-12-17",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
