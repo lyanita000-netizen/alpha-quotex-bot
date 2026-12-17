@@ -3,12 +3,12 @@
     {
       "pair": "CADCHF",
       "side": "put",
-      "entry": 0.6023300290107727,
-      "candle_open": "2026-12-17T14:05:00+00:00",
+      "entry": 0.6024399995803833,
+      "candle_open": "2026-12-17T14:10:00+00:00",
       "message_id": 521,
       "origin_id": 521,
       "rule_key": "35:65:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
