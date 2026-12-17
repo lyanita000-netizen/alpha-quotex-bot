@@ -1,22 +1,21 @@
 {
   "pending": [
     {
-      "pair": "GBPJPY",
+      "pair": "USDJPY",
       "side": "call",
-      "entry": 206.2209930419922,
-      "candle_open": "2026-12-17T12:15:00+00:00",
-      "message_id": 511,
-      "origin_id": 511,
-      "rule_key": "25:75:2.5",
-      "step": 3,
-      "recorded": true
+      "entry": 161.8350067138672,
+      "candle_open": "2026-12-17T12:20:00+00:00",
+      "message_id": 513,
+      "origin_id": 513,
+      "rule_key": "35:65:2.5",
+      "step": 1
     }
   ],
   "last_signal": {
     "GBPAUD": "2026-12-17T00:30:28.042382+00:00",
     "NZDUSD": "2026-12-16T23:40:24.651358+00:00",
     "USDCAD": "2026-12-16T14:35:29.846251+00:00",
-    "USDJPY": "2026-12-17T09:30:24.148853+00:00",
+    "USDJPY": "2026-12-17T12:25:31.728201+00:00",
     "EURUSD": "2026-12-16T18:00:38.088881+00:00",
     "EURGBP": "2026-12-17T12:05:29.352227+00:00",
     "GBPJPY": "2026-12-17T12:10:38.324783+00:00",
@@ -43,7 +42,7 @@
   },
   "daily": {
     "date": "2026-12-17",
-    "count": 22,
+    "count": 23,
     "pairs": {
       "CADCHF": 1,
       "CADJPY": 3,
@@ -53,7 +52,7 @@
       "GBPUSD": 1,
       "GBPNZD": 1,
       "USDCHF": 1,
-      "USDJPY": 2,
+      "USDJPY": 3,
       "EURCHF": 1,
       "EURGBP": 2,
       "AUDUSD": 1,
@@ -1514,6 +1513,12 @@
       "pair": "EURGBP",
       "final": "win",
       "steps": 1
+    },
+    {
+      "ts": "2026-12-17T12:25:31.728201+00:00",
+      "pair": "GBPJPY",
+      "final": "win",
+      "steps": 3
     }
   ],
   "last_summary": "2026-12-16T21:00:28.146613+00:00",
