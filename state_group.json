@@ -3,12 +3,12 @@
     {
       "pair": "GBPJPY",
       "side": "put",
-      "entry": 206.51699829101562,
-      "candle_open": "2026-12-17T19:45:00+00:00",
+      "entry": 206.5330047607422,
+      "candle_open": "2026-12-17T19:50:00+00:00",
       "message_id": 535,
       "origin_id": 535,
       "rule_key": "35:65:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
