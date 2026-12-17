@@ -3,12 +3,12 @@
     {
       "pair": "USDJPY",
       "side": "call",
-      "entry": 161.78900146484375,
-      "candle_open": "2026-12-17T12:30:00+00:00",
+      "entry": 161.71099853515625,
+      "candle_open": "2026-12-17T12:35:00+00:00",
       "message_id": 513,
       "origin_id": 513,
       "rule_key": "35:65:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
