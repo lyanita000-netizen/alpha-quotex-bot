@@ -1,7 +1,18 @@
 {
-  "pending": [],
+  "pending": [
+    {
+      "pair": "GBPAUD",
+      "side": "call",
+      "entry": 1.994860053062439,
+      "candle_open": "2026-12-17T00:25:00+00:00",
+      "message_id": 475,
+      "origin_id": 475,
+      "rule_key": "35:65:2.5",
+      "step": 1
+    }
+  ],
   "last_signal": {
-    "GBPAUD": "2026-12-15T09:55:26.716814+00:00",
+    "GBPAUD": "2026-12-17T00:30:28.042382+00:00",
     "NZDUSD": "2026-12-16T23:40:24.651358+00:00",
     "USDCAD": "2026-12-16T14:35:29.846251+00:00",
     "USDJPY": "2026-12-16T14:50:26.572545+00:00",
@@ -31,11 +42,12 @@
   },
   "daily": {
     "date": "2026-12-17",
-    "count": 3,
+    "count": 4,
     "pairs": {
       "CADCHF": 1,
       "CADJPY": 1,
-      "CHFJPY": 1
+      "CHFJPY": 1,
+      "GBPAUD": 1
     }
   },
   "history": [
