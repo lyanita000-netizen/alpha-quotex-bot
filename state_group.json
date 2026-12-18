@@ -3,12 +3,12 @@
     {
       "pair": "GBPCAD",
       "side": "put",
-      "entry": 1.8459500074386597,
-      "candle_open": "2026-12-18T06:10:00+00:00",
+      "entry": 1.8462300300598145,
+      "candle_open": "2026-12-18T06:15:00+00:00",
       "message_id": 583,
       "origin_id": 583,
       "rule_key": "35:65:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
