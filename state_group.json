@@ -3,12 +3,12 @@
     {
       "pair": "AUDUSD",
       "side": "put",
-      "entry": 0.6473329663276672,
-      "candle_open": "2026-12-18T05:40:00+00:00",
+      "entry": 0.6473748683929443,
+      "candle_open": "2026-12-18T05:45:00+00:00",
       "message_id": 579,
       "origin_id": 579,
       "rule_key": "35:65:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
