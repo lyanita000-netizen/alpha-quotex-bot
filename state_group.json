@@ -1,19 +1,18 @@
 {
   "pending": [
     {
-      "pair": "EURCHF",
+      "pair": "GBPAUD",
       "side": "call",
-      "entry": 0.9279199838638306,
-      "candle_open": "2026-12-18T07:50:00+00:00",
-      "message_id": 597,
-      "origin_id": 597,
-      "rule_key": "25:75:2.5",
-      "step": 2,
-      "recorded": true
+      "entry": 1.976099967956543,
+      "candle_open": "2026-12-18T07:55:00+00:00",
+      "message_id": 599,
+      "origin_id": 599,
+      "rule_key": "30:70:2.5",
+      "step": 1
     }
   ],
   "last_signal": {
-    "GBPAUD": "2026-12-17T15:30:30.165024+00:00",
+    "GBPAUD": "2026-12-18T08:00:37.678823+00:00",
     "NZDUSD": "2026-12-18T01:00:35.922403+00:00",
     "USDCAD": "2026-12-18T07:25:35.343717+00:00",
     "USDJPY": "2026-12-18T00:55:34.908254+00:00",
@@ -43,7 +42,7 @@
   },
   "daily": {
     "date": "2026-12-18",
-    "count": 19,
+    "count": 20,
     "pairs": {
       "EURGBP": 2,
       "USDJPY": 2,
@@ -59,7 +58,8 @@
       "CADJPY": 1,
       "GBPNZD": 1,
       "USDCAD": 1,
-      "GBPUSD": 1
+      "GBPUSD": 1,
+      "GBPAUD": 1
     }
   },
   "history": [
@@ -1764,6 +1764,12 @@
     {
       "ts": "2026-12-18T07:50:32.794465+00:00",
       "pair": "GBPUSD",
+      "final": "win",
+      "steps": 2
+    },
+    {
+      "ts": "2026-12-18T08:00:37.678823+00:00",
+      "pair": "EURCHF",
       "final": "win",
       "steps": 2
     }
