@@ -3,12 +3,12 @@
     {
       "pair": "EURNZD",
       "side": "call",
-      "entry": 2.0028998851776123,
-      "candle_open": "2026-12-18T01:55:00+00:00",
+      "entry": 2.0028700828552246,
+      "candle_open": "2026-12-18T02:00:00+00:00",
       "message_id": 571,
       "origin_id": 571,
       "rule_key": "30:70:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
