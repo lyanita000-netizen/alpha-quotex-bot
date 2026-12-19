@@ -33,6 +33,7 @@ jobs:
           ENABLE_SIGNALS: "0"      # 1 = تفعيل الإشارات، 0 = إيقافها
           ENABLE_FORECASTS: "0"    # 1 = تفعيل التوقعات، 0 = إيقافها
           LESSON_HOURS: "7,10,13,16,19"   # ساعات نشر الدروس (UTC)
+          SIGNALS_LINK: "https://t.me/QUOTEXSIGNALS27"   # رابط قناة الصفقات: يظهر نصاً وزراً تحت كل درس
           DEMO_LINK: "https://broker-qx.pro/sign-up/fast/?lid=2446931"
         run: python signal_sender.py
  
