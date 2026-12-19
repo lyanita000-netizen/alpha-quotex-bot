@@ -767,7 +767,8 @@ LESSON_HOURS = [int(x) for x in os.environ.get("LESSON_HOURS", "7,10,13,16,19").
 ENABLE_SIGNALS = os.environ.get("ENABLE_SIGNALS", "1").strip() == "1"
 ENABLE_FORECASTS = os.environ.get("ENABLE_FORECASTS", "1").strip() == "1"
 LESSONS_FILE = Path(os.environ.get("LESSONS_FILE", "lessons.json"))
-COURSE_NAMES = {1: "الدورة 1: التداول والسوق", 2: "الدورة 2: التحليل والاستراتيجيات"}
+COURSE_NAMES = {1: "الدورة 1: التداول والسوق", 2: "الدورة 2: التحليل والاستراتيجيات", 3: "الدورة 3: قراءة الإشارات وإدارة المخاطر"}
+SIGNALS_LINK = os.environ.get("SIGNALS_LINK", "").strip()   # رابط قناة الصفقات (اختياري): يضيف زراً تحت كل درس
  
  
 def lesson_text(lesson: dict, total_in_course: int) -> str:
@@ -776,7 +777,8 @@ def lesson_text(lesson: dict, total_in_course: int) -> str:
         f"📘 الدرس {lesson['n']}/{total_in_course}: {lesson['title']}\n\n"
         f"{lesson['body']}\n\n"
         "💡 تدرّب أولاً على حساب تجريبي مجاني.\n"
-        "⚠️ التداول عالي المخاطرة وقد تخسر مبلغ الصفقة كاملاً. محتوى تعليمي وليس نصيحة مالية."
+        + (f"📡 انضم لقناة التوصيات والصفقات (فوركس + Quotex) مجاناً، والنتائج تُنشر ربحاً أو خسارة:\n{SIGNALS_LINK}\n\n" if SIGNALS_LINK else "")
+        + "⚠️ التداول عالي المخاطرة وقد تخسر مبلغ الصفقة كاملاً. محتوى تعليمي وليس نصيحة مالية."
     )[:1020]
  
  
@@ -815,7 +817,7 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     if now.hour not in LESSON_HOURS:
         return
     slot = now.strftime("%Y-%m-%dT%H")
-    info = state.setdefault("lessons2", {"c1": 0, "c2": 0, "turn": 0, "last_slot": ""})
+    info = state.setdefault("lessons2", {"c1": 0, "c2": 0, "c3": 0, "turn": 0, "last_slot": ""})
     if info.get("last_slot") == slot:
         return
     if not LESSONS_FILE.exists():
@@ -827,8 +829,11 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     except Exception as exc:
         log.error("تعذر قراءة الدروس: %s", exc)
         return
-    by_course = {c: sorted([x for x in lessons if x["course"] == c], key=lambda x: x["n"]) for c in (1, 2)}
-    order = [1, 2] if info.get("turn", 0) % 2 == 0 else [2, 1]
+    courses = (1, 2, 3)
+    by_course = {c: sorted([x for x in lessons if x["course"] == c], key=lambda x: x["n"]) for c in courses}
+    avail = [c for c in courses if int(info.get(f"c{c}", 0)) < len(by_course[c])]
+    shift = int(info.get("turn", 0)) % len(courses)
+    order = (list(courses[shift:]) + list(courses[:shift]))
     chosen = None
     for c in order:
         idx = int(info.get(f"c{c}", 0))
@@ -841,7 +846,10 @@ def maybe_post_lesson(state: dict, now: datetime) -> None:
     c, idx = chosen
     lesson = by_course[c][idx]
     caption = lesson_text(lesson, len(by_course[c]))
-    markup = {"inline_keyboard": [[{"text": "🎓 افتح حساباً تجريبياً مجاناً", "url": DEMO_LINK or AFFILIATE_LINK}]]}
+    rows = [[{"text": "🎓 افتح حساباً تجريبياً مجاناً", "url": DEMO_LINK or AFFILIATE_LINK}]]
+    if SIGNALS_LINK:
+        rows.append([{"text": "📡 انضم لقناة التوصيات والصفقات مجاناً", "url": SIGNALS_LINK}])
+    markup = {"inline_keyboard": rows}
     try:
         img = render_lesson_image(lesson.get("img", ""))
         if img:
