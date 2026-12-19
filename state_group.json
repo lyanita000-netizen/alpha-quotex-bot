@@ -3461,5 +3461,8 @@
   ],
   "notice_close": "2026-12-18",
   "weekly_posted": "2026-W51",
-  "weekend_posted": []
+  "weekend_posted": [
+    "2026-12-19@8"
+  ],
+  "weekend_idx": 1
 }
