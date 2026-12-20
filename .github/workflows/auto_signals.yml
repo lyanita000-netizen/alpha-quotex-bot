@@ -64,7 +64,7 @@ jobs:
           TZ_LABEL: "UTC"
           SHOW_LINK_IN_TEXT: "1"    # رابط التسجيل مكتوباً داخل رسالة الصفقة
           COMPENSATION_SILENT: "1"  # لا رسائل تعويض: ننشر فقط WIN / WIN¹ / WIN² / WIN³ / Loss
-          MAX_STEPS: "4"            # الصفقة + 3 تعويضات
+          MAX_STEPS: "2"            # الصفقة + تعويض واحد فقط
           MAX_NEW_PER_RUN: "10"
           MAX_SIGNALS_PER_DAY: "250"
           MAX_PER_PAIR_PER_DAY: "15"
