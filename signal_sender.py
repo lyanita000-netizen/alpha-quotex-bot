@@ -108,6 +108,10 @@ RULES = [
     for r in os.environ.get("RULES", "25:75:2.5,20:80:2.0,30:70:2.5").split(",") if r.strip()
 ]
  
+# وضع الانتقاء: ننشر فقط الإشارات التي تتلاقى عندها عدة قواعد و/أو يكون الانحراف شديداً (نتيجة backtest_select)
+MIN_AGREE = max(1, int(os.environ.get("MIN_AGREE", "1")))      # أقل عدد قواعد تتفق على الاتجاه نفسه (1 = بلا انتقاء)
+MIN_Z = float(os.environ.get("MIN_Z", "0"))                    # أقل |z| لبولنجر (0 = بلا شرط)
+ 
 SUPERSCRIPT = {1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵"}
  
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
@@ -476,6 +480,11 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
             continue
  
         best = None
+        agree = {1: 0, -1: 0}
+        for rule in RULES:
+            s0 = int(signal_series(close, rule).iloc[-1])
+            if s0:
+                agree[s0] += 1          # تلاقي القواعد (حتى الموقوفة تُحسب كدليل)
         for rule in RULES:
             if rule_paused(state, rule_key(rule)):
                 continue
@@ -494,6 +503,12 @@ def publish_signals(state: dict, now: datetime, get_df) -> None:
                      pair, rsi(close).iloc[-1], bb_z(close).iloc[-1])
             continue
         side, rate, samples, rule_used = best
+        sign = 1 if side == "call" else -1
+        zlast = abs(float(bb_z(close).iloc[-1]))
+        if agree[sign] < MIN_AGREE or zlast < MIN_Z:
+            log.info("%s: إشارة %s مرفوضة بالانتقاء (قواعد متفقة %d/%d، |z|=%.2f/%.2f)",
+                     pair, side, agree[sign], MIN_AGREE, zlast, MIN_Z)
+            continue
  
         candidates.append(
             {
