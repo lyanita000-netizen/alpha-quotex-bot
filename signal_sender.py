@@ -298,6 +298,9 @@ def build_signal_text(pair, side, close_time, entry, step, rate=None, samples=No
     if MAX_STEPS > 2:
         warn = ("⚠️ Compensation steps need larger and larger amounts: start with a very small amount "
                 "(under 0.5% of your balance). A losing streak can wipe the account. No profit is guaranteed.")
+    elif MAX_STEPS == 2:
+        warn = ("⚠️ The compensation trade needs double the amount: start with a small amount "
+                "(under 1% of your balance). A losing chain costs 3x your first amount. No profit is guaranteed.")
     else:
         warn = "⚠️ Trade with a small amount (1–2% of your balance). No profit is guaranteed."
     lines += ["", warn]
