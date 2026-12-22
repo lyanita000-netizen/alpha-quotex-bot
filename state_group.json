@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "AUDCAD",
-      "side": "call",
-      "entry": 0.9323599934577942,
-      "candle_open": "2026-12-22T00:15:00+00:00",
-      "message_id": 689,
-      "origin_id": 689,
-      "rule_key": "30:70:2.5",
-      "step": 2,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-18T08:00:37.678823+00:00",
     "NZDUSD": "2026-12-21T00:05:29.896684+00:00",
@@ -1981,6 +1969,12 @@
       "pair": "CADJPY",
       "final": "win",
       "steps": 1
+    },
+    {
+      "ts": "2026-12-22T00:25:27.011633+00:00",
+      "pair": "AUDCAD",
+      "final": "win",
+      "steps": 2
     }
   ],
   "last_summary": "2026-12-21T21:00:36.469498+00:00",
