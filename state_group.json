@@ -3,12 +3,12 @@
     {
       "pair": "USDCHF",
       "side": "call",
-      "entry": 0.8634799718856812,
-      "candle_open": "2026-12-22T22:20:00+00:00",
+      "entry": 0.8634700179100037,
+      "candle_open": "2026-12-22T22:25:00+00:00",
       "message_id": 722,
       "origin_id": 722,
       "rule_key": "20:80:2",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
