@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "GBPCAD",
-      "side": "call",
-      "entry": 1.831339955329895,
-      "candle_open": "2026-12-22T06:45:00+00:00",
-      "message_id": 699,
-      "origin_id": 699,
-      "rule_key": "30:70:2.5",
-      "step": 3,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-18T08:00:37.678823+00:00",
     "NZDUSD": "2026-12-22T01:40:34.716650+00:00",
@@ -2015,6 +2003,12 @@
       "pair": "USDJPY",
       "final": "win",
       "steps": 2
+    },
+    {
+      "ts": "2026-12-22T06:55:26.108759+00:00",
+      "pair": "GBPCAD",
+      "final": "win",
+      "steps": 3
     }
   ],
   "last_summary": "2026-12-21T21:00:36.469498+00:00",
