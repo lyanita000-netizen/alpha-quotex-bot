@@ -3,12 +3,12 @@
     {
       "pair": "EURJPY",
       "side": "call",
-      "entry": 172.85299682617188,
-      "candle_open": "2026-12-23T00:15:00+00:00",
+      "entry": 172.8470001220703,
+      "candle_open": "2026-12-23T00:20:00+00:00",
       "message_id": 726,
       "origin_id": 726,
       "rule_key": "25:75:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
