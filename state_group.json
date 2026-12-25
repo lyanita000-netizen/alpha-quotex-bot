@@ -30,23 +30,9 @@
     "USDCHF": "2026-12-22T22:20:33.564508+00:00"
   },
   "daily": {
-    "date": "2026-12-24",
-    "count": 15,
-    "pairs": {
-      "EURUSD": 2,
-      "GBPUSD": 2,
-      "AUDCAD": 1,
-      "EURAUD": 1,
-      "GBPNZD": 1,
-      "USDJPY": 1,
-      "USDCAD": 1,
-      "EURCHF": 1,
-      "AUDNZD": 1,
-      "EURJPY": 1,
-      "CHFJPY": 1,
-      "AUDCHF": 1,
-      "GBPJPY": 1
-    }
+    "date": "2026-12-25",
+    "count": 0,
+    "pairs": {}
   },
   "history": [
     {
