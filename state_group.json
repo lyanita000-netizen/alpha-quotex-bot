@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "NZDJPY",
-      "side": "call",
-      "entry": 86.98899841308594,
-      "candle_open": "2026-12-25T06:45:00+00:00",
-      "message_id": 808,
-      "origin_id": 808,
-      "rule_key": "25:75:2.5",
-      "step": 4,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-25T00:30:39.681880+00:00",
     "NZDUSD": "2026-12-25T05:30:47.425677+00:00",
@@ -2327,6 +2315,12 @@
       "pair": "NZDUSD",
       "final": "draw",
       "steps": 1
+    },
+    {
+      "ts": "2026-12-25T06:55:29.947694+00:00",
+      "pair": "NZDJPY",
+      "final": "loss",
+      "steps": 4
     }
   ],
   "last_summary": "2026-12-24T21:00:42.362435+00:00",
