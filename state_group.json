@@ -3,12 +3,12 @@
     {
       "pair": "NZDJPY",
       "side": "call",
-      "entry": 87.00800323486328,
-      "candle_open": "2026-12-25T06:35:00+00:00",
+      "entry": 86.99099731445312,
+      "candle_open": "2026-12-25T06:40:00+00:00",
       "message_id": 808,
       "origin_id": 808,
       "rule_key": "25:75:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
