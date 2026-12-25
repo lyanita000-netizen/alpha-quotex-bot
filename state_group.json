@@ -1,17 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "USDCAD",
-      "side": "put",
-      "entry": 1.4347000122070312,
-      "candle_open": "2026-12-25T07:30:00+00:00",
-      "message_id": 810,
-      "origin_id": 810,
-      "rule_key": "25:75:2.5",
-      "step": 2,
-      "recorded": true
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-25T00:30:39.681880+00:00",
     "NZDUSD": "2026-12-25T05:30:47.425677+00:00",
