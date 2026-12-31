@@ -3,12 +3,12 @@
     {
       "pair": "AUDNZD",
       "side": "put",
-      "entry": 1.2118699550628662,
-      "candle_open": "2026-12-31T01:10:00+00:00",
+      "entry": 1.212280035018921,
+      "candle_open": "2026-12-31T01:15:00+00:00",
       "message_id": 923,
       "origin_id": 923,
       "rule_key": "25:75:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
