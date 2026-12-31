@@ -3,12 +3,12 @@
     {
       "pair": "GBPUSD",
       "side": "call",
-      "entry": 1.2678931951522827,
-      "candle_open": "2026-12-31T07:55:00+00:00",
+      "entry": 1.2665764093399048,
+      "candle_open": "2026-12-31T08:00:00+00:00",
       "message_id": 939,
       "origin_id": 939,
       "rule_key": "25:75:2.5",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
