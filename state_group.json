@@ -3,12 +3,12 @@
     {
       "pair": "EURCHF",
       "side": "put",
-      "entry": 0.9243699908256531,
-      "candle_open": "2026-12-31T09:55:00+00:00",
+      "entry": 0.9246100187301636,
+      "candle_open": "2026-12-31T10:00:00+00:00",
       "message_id": 943,
       "origin_id": 943,
       "rule_key": "20:80:2",
-      "step": 2,
+      "step": 3,
       "recorded": true
     }
   ],
