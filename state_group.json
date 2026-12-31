@@ -3,12 +3,12 @@
     {
       "pair": "GBPCHF",
       "side": "put",
-      "entry": 1.1055799722671509,
-      "candle_open": "2026-12-31T07:30:00+00:00",
+      "entry": 1.1057000160217285,
+      "candle_open": "2026-12-31T07:35:00+00:00",
       "message_id": 935,
       "origin_id": 935,
       "rule_key": "25:75:2.5",
-      "step": 3,
+      "step": 4,
       "recorded": true
     }
   ],
