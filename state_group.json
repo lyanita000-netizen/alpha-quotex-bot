@@ -1,16 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "GBPNZD",
-      "side": "call",
-      "entry": 2.3792200088500977,
-      "candle_open": "2027-01-01T03:45:00+00:00",
-      "message_id": 965,
-      "origin_id": 965,
-      "rule_key": "25:75:2.5",
-      "step": 1
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-31T15:00:36.821622+00:00",
     "NZDUSD": "2026-12-31T01:30:32.942156+00:00",
