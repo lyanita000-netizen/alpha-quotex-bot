@@ -1,16 +1,5 @@
 {
-  "pending": [
-    {
-      "pair": "CADCHF",
-      "side": "call",
-      "entry": 0.603879988193512,
-      "candle_open": "2027-01-01T22:10:00+00:00",
-      "message_id": 979,
-      "origin_id": 979,
-      "rule_key": "20:80:2",
-      "step": 1
-    }
-  ],
+  "pending": [],
   "last_signal": {
     "GBPAUD": "2026-12-31T15:00:36.821622+00:00",
     "NZDUSD": "2026-12-31T01:30:32.942156+00:00",
@@ -2779,6 +2768,12 @@
     {
       "ts": "2027-01-01T22:15:31.205234+00:00",
       "pair": "AUDCHF",
+      "final": "draw",
+      "steps": 1
+    },
+    {
+      "ts": "2027-01-01T22:20:29.347338+00:00",
+      "pair": "CADCHF",
       "final": "draw",
       "steps": 1
     }
